@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Intelligence Digest</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
+
+<style>
+:root{
+  --paper:#EDEFF2; --surface:#FFFFFF; --surface-2:#F5F7F9;
+  --ink:#12171D; --ink-soft:#39434E; --muted:#5F6B78;
+  --rule:#D3D9E1; --rule-soft:#E3E7EC;
+  --signal:#0C6E5F; --signal-soft:#DDEEEA;
+  --flag:#A8331C; --flag-soft:#F7E4DF;
+  --ochre:#8A6510; --ochre-soft:#F5ECD7;
+  --brand:#DB1512; --brand-soft:#FBE7E4;
+  --shadow:0 1px 2px rgba(18,23,29,.06),0 8px 24px rgba(18,23,29,.05);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0D1215; --surface:#141B20; --surface-2:#1A2229;
+    --ink:#E7EBEA; --ink-soft:#C1CACB; --muted:#8D9AA0;
+    --rule:#26313A; --rule-soft:#1E272E;
+    --signal:#4CC4AC; --signal-soft:#12312C;
+    --flag:#E08571; --flag-soft:#331913;
+    --ochre:#D8AC50; --ochre-soft:#2E2513;
+    --brand:#F0463F; --brand-soft:#2A1210;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0D1215; --surface:#141B20; --surface-2:#1A2229;
+  --ink:#E7EBEA; --ink-soft:#C1CACB; --muted:#8D9AA0;
+  --rule:#26313A; --rule-soft:#1E272E;
+  --signal:#4CC4AC; --signal-soft:#12312C;
+  --flag:#E08571; --flag-soft:#331913;
+  --ochre:#D8AC50; --ochre-soft:#2E2513;
+  --brand:#F0463F; --brand-soft:#2A1210;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:"Source Serif 4",Georgia,serif;font-size:17.5px;line-height:1.72;
+  -webkit-font-smoothing:antialiased}
+.wrap{max-width:1240px;margin:0 auto;padding:0 28px 110px}
+h1,h2,h3,h4,.eyebrow,.num,th,.tag{font-family:Archivo,"Helvetica Neue",Arial,sans-serif}
+.mono,.dnum,td.n,.tag{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  font-variant-numeric:tabular-nums}
+
+.brand{display:flex;align-items:center;gap:20px;padding:34px 0 26px;border-bottom:1px solid var(--rule)}
+.brand .id{display:flex;align-items:center;gap:20px;flex:1 1 auto;min-width:0}
+.brand img{width:104px;height:auto;flex:0 0 auto;display:block}
+.brand .pub{font-family:Archivo,sans-serif;font-weight:700;font-size:clamp(26px,3.4vw,36px);
+  letter-spacing:-.022em;margin:0;line-height:1.05;color:var(--ink)}
+.brand .pubsub{margin:7px 0 0;font-size:15.5px;color:var(--muted);display:flex;align-items:center;gap:9px}
+.brand .tri{color:var(--brand);font-size:12px;line-height:1}
+@media(max-width:560px){.brand{gap:14px}.brand .id{gap:14px}.brand img{width:74px}}
+
+/* theme switch */
+.themetog{flex:0 0 auto;display:inline-flex;align-items:center;gap:9px;cursor:pointer;
+  background:var(--surface);color:var(--ink-soft);border:1px solid var(--rule);
+  border-radius:999px;padding:8px 15px 8px 12px;font-family:Archivo,sans-serif;
+  font-size:12px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;
+  transition:border-color .15s ease,color .15s ease,background .15s ease}
+.themetog:hover{border-color:var(--signal);color:var(--ink)}
+.themetog:focus-visible{outline:2px solid var(--signal);outline-offset:3px}
+.themetog svg{width:16px;height:16px;display:block;flex:0 0 auto}
+.themetog .ico-sun{display:none}
+.themetog .ico-moon{display:block}
+.themetog[data-mode="dark"] .ico-sun{display:block}
+.themetog[data-mode="dark"] .ico-moon{display:none}
+.themetog .lbl-dark{display:inline}
+.themetog .lbl-light{display:none}
+.themetog[data-mode="dark"] .lbl-dark{display:none}
+.themetog[data-mode="dark"] .lbl-light{display:inline}
+@media(max-width:640px){.themetog .lbl-dark,.themetog .lbl-light{display:none!important}
+  .themetog{padding:9px;border-radius:50%}}
+
+.mast{padding:42px 0 34px;border-bottom:2px solid var(--ink);display:flex;flex-direction:column;gap:20px}
+.mast .eyebrow{font-size:12px;letter-spacing:.17em;text-transform:uppercase;color:var(--signal);font-weight:600}
+.mast h1{font-size:clamp(38px,6vw,66px);line-height:1.03;margin:0;font-weight:700;
+  letter-spacing:-.023em;text-wrap:balance;max-width:20ch}
+.mast .sub{font-size:20px;color:var(--ink-soft);margin:0}
+
+section{padding:56px 0;border-bottom:1px solid var(--rule-soft)}
+.sec-head{display:flex;gap:18px;align-items:baseline;margin-bottom:12px}
+.sec-head .num{font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--signal);
+  font-weight:600;padding-top:7px;flex:0 0 auto}
+.sec-head h2{font-size:clamp(26px,3.6vw,37px);margin:0;font-weight:700;
+  letter-spacing:-.019em;text-wrap:balance}
+.deck{color:var(--muted);font-size:18px;margin:0 0 32px 48px}
+@media(max-width:620px){.deck{margin-left:0}}
+.body{max-width:none}
+/* text column sits 15% narrower than the container; tables and panels stay full width */
+.body > p, .body > h3, .read, .plain, .deck, .mast .sub{max-width:85%}
+@media(max-width:900px){.body > p, .body > h3, .read, .plain, .deck, .mast .sub{max-width:none}}
+.body h3{font-size:22px;font-weight:700;margin:38px 0 14px;letter-spacing:-.014em;text-wrap:balance}
+.body h3:first-child{margin-top:0}
+p{margin:0 0 18px}
+strong{font-weight:600}
+a{color:var(--signal);text-underline-offset:2px}
+a:focus-visible{outline:2px solid var(--signal);outline-offset:3px}
+
+.read{border-left:3px solid var(--signal);background:var(--signal-soft);
+  padding:18px 24px;margin:24px 0 26px;font-size:17px}
+.read .lb{display:block;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--signal);font-weight:700;margin-bottom:7px;font-family:Archivo,sans-serif}
+.read p:last-child{margin-bottom:0}
+
+.plain{border:1px solid var(--rule);background:var(--surface-2);
+  padding:18px 24px;margin:24px 0 26px;font-size:16.5px;color:var(--ink-soft)}
+.plain .lb{display:block;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--muted);font-weight:700;margin-bottom:7px;font-family:Archivo,sans-serif}
+.plain p:last-child{margin-bottom:0}
+
+.pullnum{display:flex;flex-wrap:wrap;border-top:1px solid var(--rule);
+  border-bottom:1px solid var(--rule);margin:30px 0}
+.pn{flex:1 1 220px;padding:18px 24px 16px 0;margin-right:24px;border-right:1px solid var(--rule-soft)}
+.pn:last-child{border-right:none;margin-right:0}
+.dnum{font-size:25px;font-weight:600;display:block;line-height:1.15;color:var(--ink)}
+.dlab{font-size:15px;color:var(--muted);display:block;margin-top:5px;line-height:1.45}
+
+.tension{border:1px solid var(--rule);background:var(--surface);margin:28px 0;box-shadow:var(--shadow)}
+.tension .q{padding:17px 24px;border-bottom:1px solid var(--rule-soft);
+  font-family:Archivo,sans-serif;font-weight:600;font-size:18px}
+.tension .sides{display:grid;grid-template-columns:1fr 1fr}
+@media(max-width:760px){.tension .sides{grid-template-columns:1fr}}
+.tension .side{padding:19px 24px;font-size:16.5px;color:var(--ink-soft)}
+.tension .side:first-child{border-right:1px solid var(--rule-soft)}
+@media(max-width:760px){.tension .side:first-child{border-right:none;border-bottom:1px solid var(--rule-soft)}}
+.tension .side .h{font-family:"IBM Plex Mono",monospace;font-size:11.5px;color:var(--ochre);
+  font-weight:600;display:block;margin-bottom:8px;letter-spacing:.05em;text-transform:uppercase}
+.tension .side p{margin:0 0 12px}
+.tension .side p:last-child{margin:0}
+.tension .why{padding:17px 24px;border-top:1px solid var(--rule-soft);
+  background:var(--ochre-soft);font-size:16px}
+.tension .why b{color:var(--ochre);font-weight:700;font-family:Archivo,sans-serif;font-size:10.5px;
+  letter-spacing:.14em;text-transform:uppercase;display:block;margin-bottom:6px}
+
+.tw{overflow-x:auto;border:1px solid var(--rule);background:var(--surface);margin:26px 0}
+table{border-collapse:collapse;width:100%;min-width:680px;font-size:15.5px;line-height:1.55}
+th{text-align:left;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);
+  font-weight:600;padding:13px 18px;border-bottom:1px solid var(--rule);background:var(--surface-2)}
+td{padding:13px 18px;border-bottom:1px solid var(--rule-soft);vertical-align:top}
+tr:last-child td{border-bottom:none}
+td.co{font-family:Archivo,sans-serif;font-weight:600;font-size:15px;width:200px}
+td.n{font-family:"IBM Plex Mono",monospace;font-size:14px;color:var(--ink-soft);white-space:nowrap}
+td.lab{font-family:Archivo,sans-serif;font-weight:600;font-size:14.5px;width:230px}
+.grp td{background:var(--surface-2);font-family:Archivo,sans-serif;font-weight:700;
+  font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:var(--signal);padding:10px 18px}
+caption{caption-side:top;text-align:left;font-family:Archivo,sans-serif;font-weight:600;
+  font-size:14px;color:var(--muted);padding:0 0 10px}
+
+.glossary{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:0 34px}
+.g{padding:13px 0;border-top:1px solid var(--rule-soft);font-size:16px}
+.g b{font-family:Archivo,sans-serif;font-weight:600;display:block;font-size:14.5px}
+.g span{color:var(--muted)}
+.foot{padding:44px 0 0;font-size:14.5px;color:var(--muted);max-width:90ch}
+
+.disclaimer{margin-top:30px;border:1px solid var(--rule);border-top:3px solid var(--brand);
+  background:var(--surface);padding:26px 30px 28px;box-shadow:var(--shadow)}
+.disclaimer .dh{display:flex;align-items:center;gap:11px;margin-bottom:15px}
+.disclaimer .dh::before{content:"";width:22px;height:2px;background:var(--brand);flex:0 0 auto}
+.disclaimer .dh span{font-family:Archivo,sans-serif;font-weight:700;font-size:11.5px;
+  letter-spacing:.15em;text-transform:uppercase;color:var(--brand)}
+.disclaimer p{font-size:15.5px;line-height:1.72;color:var(--ink-soft);margin:0;max-width:104ch}
+.disclaimer p strong{color:var(--ink);font-weight:600}
+@media(max-width:560px){.disclaimer{padding:20px 20px 22px}}
+.tag{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+  padding:3px 9px;background:var(--flag-soft);color:var(--flag);margin-bottom:16px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<style>.co-name{color:var(--signal);font-weight:600}
+
+/* ---- company names ---- */
+.co-name{color:var(--signal);font-weight:600}
+
+/* ---- bar comparison ---- */
+.bars{margin:26px 0;border:1px solid var(--rule);background:var(--surface);padding:20px 24px 16px}
+.bars .bt{font-family:Archivo,sans-serif;font-weight:600;font-size:13.5px;color:var(--muted);margin:0 0 16px}
+.bar{display:grid;grid-template-columns:minmax(120px,1.15fr) minmax(0,3fr) 78px;
+  gap:12px;align-items:center;margin-bottom:11px;font-size:14.5px}
+.bar:last-child{margin-bottom:0}
+.bar .bl{font-family:Archivo,sans-serif;font-weight:600;font-size:13.5px;line-height:1.3}
+.bar .bw{background:var(--surface-2);height:15px;border-radius:2px;overflow:hidden}
+.bar .bf{height:100%;background:var(--signal);border-radius:2px;display:block}
+.bar .bf.alt{background:var(--ochre)}
+.bar .bf.neg{background:var(--flag)}
+.bar .bv{font-family:"IBM Plex Mono",monospace;font-size:13.5px;color:var(--ink);
+  text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:560px){.bar{grid-template-columns:minmax(90px,1fr) minmax(0,2fr) 64px;gap:8px;font-size:13px}.bars{padding:16px 12px 12px}}
+
+/* ---- cause chain ---- */
+.chain{display:flex;flex-wrap:wrap;margin:26px 0;border:1px solid var(--rule);
+  background:var(--surface);overflow:hidden}
+.chain .cs{flex:1 1 168px;padding:16px 18px;border-right:1px solid var(--rule-soft)}
+.chain .cs:last-child{border-right:none}
+.chain .cs .ck{font-family:"IBM Plex Mono",monospace;font-size:10.5px;color:var(--signal);
+  font-weight:600;display:block;margin-bottom:6px;letter-spacing:.08em}
+.chain .cs .cx{font-size:14.5px;line-height:1.45;color:var(--ink-soft);display:block}
+.chain .cs .cx b{color:var(--ink);font-weight:600}
+@media(max-width:640px){.chain .cs{flex:1 1 100%;border-right:none;border-bottom:1px solid var(--rule-soft)}
+  .chain .cs:last-child{border-bottom:none}}
+
+/* ---- stat cards ---- */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:1px;
+  background:var(--rule);border:1px solid var(--rule);margin:26px 0}
+.card{background:var(--surface);padding:16px 18px;min-width:0}
+.card .cu{font-size:11px;color:var(--signal);font-family:Archivo,sans-serif;font-weight:700;
+  letter-spacing:.1em;text-transform:uppercase;display:block;margin-bottom:8px}
+.card .cv{font-family:"IBM Plex Mono",monospace;font-size:23px;font-weight:600;
+  display:block;line-height:1.1;color:var(--ink);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.card .cl{font-size:14px;color:var(--muted);display:block;margin-top:6px;line-height:1.4}
+
+/* ---- misc ---- */
+td.up{color:var(--signal);font-weight:600}
+td.dn{color:var(--flag);font-weight:600}
+.note{border-left:3px solid var(--brand);background:var(--brand-soft);padding:14px 20px;
+  margin:0 0 24px;font-size:15.5px;color:var(--ink-soft)}
+.note p{margin:0}
+
+/* ---- pointer lists ---- */
+.body ul.pts{list-style:none;margin:6px 0 22px;padding:0;max-width:72%}
+@media(max-width:900px){.body ul.pts{max-width:none}}
+.body ul.pts li{position:relative;padding:9px 0 9px 22px;border-bottom:1px solid var(--rule-soft);font-size:16.5px;line-height:1.55}
+.body ul.pts li:last-child{border-bottom:none}
+.body ul.pts li::before{content:"";position:absolute;left:2px;top:18px;width:8px;height:8px;border-radius:2px;background:var(--signal)}
+.body ul.pts li.dn::before{background:var(--flag)}
+.body ul.pts li.am::before{background:var(--ochre)}
+.body ul.pts li b{font-family:Archivo,sans-serif;font-weight:600;font-size:15px;color:var(--ink)}
+.body ul.pts li .v{font-family:"IBM Plex Mono",monospace;font-size:14.5px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+.lead{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-family:Archivo,sans-serif;font-weight:700;margin:22px 0 4px!important}
+td.n{font-family:"IBM Plex Mono",monospace;font-size:14.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* ---- "In short" box ---- */
+.short{border:1px solid var(--rule);border-left:3px solid var(--signal);background:var(--surface);padding:14px 20px 6px;margin:0 0 28px;max-width:72%}
+@media(max-width:900px){.short{max-width:none}}
+.short .sl{display:block;font-family:Archivo,sans-serif;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--signal);font-weight:700;margin-bottom:4px}
+.short ul{margin:0;padding:0 0 0 18px}
+.short li{font-size:16px;line-height:1.55;margin:0 0 8px}
+
+/* ---- table captions and group rows ---- */
+tr.grp td{background:var(--surface-2);font-family:Archivo,sans-serif;font-weight:700;font-size:12px;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--signal)}
+caption{caption-side:top;text-align:left;padding:12px 18px;font-family:Archivo,sans-serif;font-weight:600;
+  font-size:13.5px;color:var(--muted);border-bottom:1px solid var(--rule-soft)}
+.main{min-width:0}
+
+/* ---- market heat map ---- */
+.heat{margin:26px 0;border:1px solid var(--rule);background:var(--surface);padding:20px 24px 16px}
+.heat .ht{font-family:Archivo,sans-serif;font-weight:600;font-size:13.5px;color:var(--muted);margin:0 0 14px}
+.heat .hg{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:4px}
+.heat .t{padding:9px 10px 8px;border-radius:2px;min-height:56px;display:flex;flex-direction:column;justify-content:space-between;background:var(--surface-2);min-width:0}
+.heat .t b{font-family:Archivo,sans-serif;font-size:12.5px;font-weight:600;color:var(--ink);line-height:1.25;overflow-wrap:anywhere}
+.heat .t span{font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--ink);font-variant-numeric:tabular-nums;margin-top:4px}
+.heat .u1{background:color-mix(in srgb,var(--signal) 14%,var(--surface))}.heat .u2{background:color-mix(in srgb,var(--signal) 28%,var(--surface))}
+.heat .u3{background:color-mix(in srgb,var(--signal) 42%,var(--surface))}.heat .u4{background:color-mix(in srgb,var(--signal) 56%,var(--surface))}
+.heat .d1{background:color-mix(in srgb,var(--flag) 14%,var(--surface))}.heat .d2{background:color-mix(in srgb,var(--flag) 28%,var(--surface))}
+.heat .d3{background:color-mix(in srgb,var(--flag) 42%,var(--surface))}.heat .d4{background:color-mix(in srgb,var(--flag) 56%,var(--surface))}
+.heat .hk{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:12px;font-size:12px;color:var(--muted);font-family:Archivo,sans-serif}
+.heat .hk i{display:inline-block;width:22px;height:12px;border-radius:2px}
+@media(max-width:560px){.heat{padding:16px 12px 12px}.heat .hg{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}.heat .t b{font-size:11.5px}}
+
+/* ---- market condition map ---- */
+.cmap{margin:24px 0 28px;border:1px solid var(--rule);background:var(--surface);padding:22px 24px 16px}
+.cmap .cmt{font-family:Archivo,sans-serif;font-weight:600;font-size:15px;color:var(--muted);margin:0 0 14px}
+.cmap .cmg{font-family:Archivo,sans-serif;font-weight:700;font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:18px 0 10px}
+.cmap .cmg:first-of-type{margin-top:4px}
+.cmgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.cm{border-left:4px solid var(--muted);padding:12px 14px 13px;border-radius:2px;background:var(--surface-2);display:flex;flex-direction:column;gap:6px;min-width:0}
+.cm .ck{font-family:Archivo,sans-serif;font-weight:600;font-size:13.5px;color:var(--ink);line-height:1.25}
+.cm .cv{font-family:"IBM Plex Mono",monospace;font-size:21px;font-weight:600;color:var(--ink);line-height:1.1;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.cm .cl{font-size:13.5px;line-height:1.4;color:var(--ink-soft)}
+.cm.g{border-left-color:var(--signal);background:var(--signal-soft)}
+.cm.a{border-left-color:var(--ochre);background:var(--ochre-soft)}
+.cm.r{border-left-color:var(--flag);background:var(--flag-soft)}
+@media(max-width:560px){.cmap{padding:16px 12px 12px}.cmgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.cm .cv{font-size:17px}.cm .cl{font-size:12.5px}}
+
+/* ---- column chart ---- */
+.cols{margin:26px 0;border:1px solid var(--rule);background:var(--surface);padding:20px 24px 14px}
+.cols .ct,.split .ct,.lc .ct{font-family:Archivo,sans-serif;font-weight:600;font-size:13.5px;color:var(--muted);margin:0 0 14px}
+.cols .cg{display:flex;align-items:flex-end;gap:10px;height:190px;border-bottom:1px solid var(--rule)}
+.cols .c{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;min-width:0}
+.cols .c .cv{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--ink);margin-bottom:4px}
+.cols .c .cb{width:100%;max-width:46px;background:var(--signal);border-radius:2px 2px 0 0}
+.cols .c .cb.alt{background:var(--ochre)} .cols .c .cb.neg{background:var(--flag)}
+.cols .cx{display:flex;gap:10px;margin-top:6px}
+.cols .cx span{flex:1;text-align:center;font-size:12px;color:var(--muted);font-family:Archivo,sans-serif;min-width:0}
+.cs2{font-size:12px;color:var(--muted);margin:10px 0 0}
+@media(max-width:560px){.cols{padding:16px 12px 12px}.cols .cg,.cols .cx{gap:3px}
+  .cols .c .cv,.cols .cx span{font-size:9.5px;letter-spacing:-.02em}}
+
+/* ---- share bar ---- */
+.split{margin:26px 0;border:1px solid var(--rule);background:var(--surface);padding:20px 24px 16px}
+.split .sb{display:flex;height:30px;border-radius:2px;overflow:hidden}
+.split .sb span{display:block;height:100%}
+.split .s1{background:var(--signal)} .split .s2{background:var(--ochre)}
+.split .s3{background:var(--flag)} .split .s4{background:var(--muted)} .split .s5{background:var(--rule)}
+.split .sk{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;font-size:13.5px}
+.split .sk i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:0}
+
+/* ---- line chart ---- */
+.lc{margin:26px 0;border:1px solid var(--rule);background:var(--surface);padding:20px 24px 14px}
+.lc svg{width:100%;height:auto;display:block}
+@media(max-width:560px){.lc{padding:16px 10px 12px}}
+
+.layout{display:grid;grid-template-columns:172px minmax(0,1fr);gap:0 44px;align-items:start}
+.toc{position:sticky;top:20px;padding:44px 0 0;font-family:Archivo,sans-serif}
+.toc .tl{font-size:9.5px;letter-spacing:.17em;text-transform:uppercase;color:var(--muted);
+  font-weight:700;margin:0 0 11px;padding-bottom:8px;border-bottom:1px solid var(--rule)}
+.toc ol{list-style:none;margin:0;padding:0}
+.toc a{display:grid;grid-template-columns:20px 1fr;gap:7px;padding:5px 0;font-size:12px;
+  line-height:1.38;color:var(--muted);text-decoration:none;border-bottom:1px solid var(--rule-soft)}
+.toc a:hover{color:var(--ink)}
+.toc a .k{font-family:"IBM Plex Mono",monospace;font-size:10.5px;color:var(--signal);padding-top:1px}
+.toc a.on,.toc a.on .k{color:var(--ink);font-weight:600}
+@media(max-width:1000px){.layout{grid-template-columns:1fr;gap:0}.toc{display:none}}
+@media(max-width:560px){.wrap{padding:0 16px 80px}table{min-width:560px}}
+
+/* ---- layout overrides ---- */
+body{font-size:17px;line-height:1.68}
+.mast h1{font-size:clamp(25px,2.9vw,33px);line-height:1.18;max-width:34ch}
+.sec-head h2{font-size:clamp(20px,2.2vw,25px);line-height:1.25}
+.body h3{font-size:18.5px}
+.deck{font-size:16.5px;margin:0 0 28px 42px}
+.body > p,.body > h3,.deck,.mast .sub{max-width:72%}
+@media(max-width:900px){.body > p,.body > h3,.deck,.mast .sub{max-width:none}}
+section{padding:44px 0;scroll-margin-top:24px}
+.dateline{font-family:"IBM Plex Mono",monospace;font-size:12.5px;color:var(--muted);margin:-8px 0 0}
+.layout{display:grid;grid-template-columns:172px minmax(0,1fr);gap:0 44px;align-items:start}
+.toc{position:sticky;top:20px;padding:44px 0 0;font-family:Archivo,sans-serif}
+.toc .tl{font-size:9.5px;letter-spacing:.17em;text-transform:uppercase;color:var(--muted);font-weight:700;margin:0 0 11px;padding-bottom:8px;border-bottom:1px solid var(--rule)}
+.toc ol{list-style:none;margin:0;padding:0}
+.toc a{display:grid;grid-template-columns:20px 1fr;gap:7px;padding:5px 0;font-size:12px;line-height:1.38;color:var(--muted);text-decoration:none;border-bottom:1px solid var(--rule-soft)}
+.toc a:hover{color:var(--ink)}
+.toc a .k{font-family:"IBM Plex Mono",monospace;font-size:10.5px;color:var(--signal);padding-top:1px}
+.toc a.on,.toc a.on .k{color:var(--ink);font-weight:600}
+@media(max-width:1000px){.layout{grid-template-columns:1fr;gap:0}.toc{display:none}}
+@media(max-width:560px){.wrap{padding:0 16px 80px}table{min-width:560px}}
+/* ---- diverging columns ---- */
+.dv{margin:26px 0;border:1px solid var(--rule);background:var(--surface);padding:20px 24px 14px}
+.dv .ct{font-family:Archivo,sans-serif;font-weight:600;font-size:13.5px;color:var(--muted);margin:0 0 10px}
+.dv svg{width:100%;height:auto;display:block}
+@media(max-width:560px){.dv{padding:16px 8px 12px}}
+/* ---- share bar extra colours ---- */
+.split .s6{background:color-mix(in srgb,var(--signal) 45%,var(--surface))}
+.split .s7{background:color-mix(in srgb,var(--ochre) 45%,var(--surface))}
+.split .row{margin-bottom:14px}.split .row:last-of-type{margin-bottom:0}
+.split .rl{font-family:Archivo,sans-serif;font-size:12.5px;font-weight:600;color:var(--muted);margin:0 0 5px}
+/* ---- risk matrix ---- */
+.riskm{margin:26px 0;border:1px solid var(--rule);background:var(--surface);padding:20px 24px 16px}
+.riskm .ct{font-family:Archivo,sans-serif;font-weight:600;font-size:13.5px;color:var(--muted);margin:0 0 14px}
+.rgrid{display:grid;grid-template-columns:34px repeat(3,minmax(0,1fr));gap:6px}
+.rgrid .ax{font-family:Archivo,sans-serif;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;transform:rotate(180deg)}
+.rcell{border-radius:3px;padding:10px 10px 8px;min-height:92px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.rcell.l1{background:var(--surface-2)}.rcell.l2{background:var(--ochre-soft)}.rcell.l3{background:var(--flag-soft)}
+.rchip{font-family:Archivo,sans-serif;font-size:12.5px;font-weight:600;line-height:1.3;color:var(--ink);background:var(--surface);border:1px solid var(--rule);border-radius:3px;padding:4px 7px}
+.rfoot{display:grid;grid-template-columns:34px repeat(3,minmax(0,1fr));gap:6px;margin-top:6px}
+.rfoot span{font-family:Archivo,sans-serif;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);text-align:center}
+@media(max-width:560px){.riskm{padding:16px 10px 12px}.rchip{font-size:11px;padding:3px 5px}.rcell{padding:6px}}
+/* ---- timeline ---- */
+.tline{margin:26px 0;border:1px solid var(--rule);background:var(--surface);padding:20px 24px 12px}
+.tline .ct{font-family:Archivo,sans-serif;font-weight:600;font-size:13.5px;color:var(--muted);margin:0 0 12px}
+.tl-i{display:grid;grid-template-columns:96px 14px minmax(0,1fr);gap:0 12px;position:relative;padding-bottom:12px}
+.tl-i .d{font-family:"IBM Plex Mono",monospace;font-size:12.5px;font-weight:600;color:var(--signal);padding-top:1px}
+.tl-i .dot{width:10px;height:10px;border-radius:50%;background:var(--signal);margin-top:5px;position:relative}
+.tl-i:not(:last-child) .dot::after{content:"";position:absolute;left:4px;top:12px;width:2px;height:calc(100% + 20px);background:var(--rule)}
+.tl-i.r .dot{background:var(--flag)}.tl-i.a .dot{background:var(--ochre)}
+.tl-i .x{font-size:15px;line-height:1.45;color:var(--ink-soft)}.tl-i .x b{color:var(--ink);font-weight:600}
+@media(max-width:560px){.tl-i{grid-template-columns:72px 12px minmax(0,1fr);gap:0 8px}.tl-i .x{font-size:14px}}
+</style>
+
+</head>
+<body>
+<div class="wrap"><div class="brand">
+  <div class="id">
+  <img src="data:image/png;base64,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" alt="Normal Guy">
+  <div>
+    <p class="pub">Intelligence Digest</p>
+    <p class="pubsub"><span class="tri">&#9656;</span> Markets and industry, explained in plain language</p>
+  </div>
+  </div>
+  <button class="themetog" id="themetog" type="button" aria-label="Switch theme">
+    <svg class="ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M20.5 14.6A8.5 8.5 0 1 1 9.4 3.5a7 7 0 0 0 11.1 11.1Z"/>
+    </svg>
+    <svg class="ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="4.2"/>
+      <path d="M12 2.4v2.2M12 19.4v2.2M4.2 4.2l1.6 1.6M18.2 18.2l1.6 1.6M2.4 12h2.2M19.4 12h2.2M4.2 19.8l1.6-1.6M18.2 5.8l1.6-1.6"/>
+    </svg>
+    <span class="lbl-dark">Dark</span><span class="lbl-light">Light</span>
+  </button>
+</div>
+
+<header class="mast">
+  <span class="eyebrow">Working analysis</span>
+  <p class="dateline">2 December 2026</p>
+  <h1>Record foreign buying lifted Indian shares 13% in November, but dearer money and the Iran war now test the rally</h1>
+  <p class="sub">Foreign funds bought Indian shares as never before, the rupee bounced and growth beat forecasts. At the same time US borrowing costs touched 5%, the RBI is set to raise rates again, oil spiked on fresh tanker attacks, and the AI boom showed cracks in money, power and security.</p>
+</header>
+<div class="layout"><nav class="toc" aria-label="Contents"><p class="tl">Contents</p><ol><li><a href="#s01"><span class="k">01</span><span>The big picture</span></a></li><li><a href="#s02"><span class="k">02</span><span>Price of money</span></a></li><li><a href="#s03"><span class="k">03</span><span>Oil, war, ships</span></a></li><li><a href="#s04"><span class="k">04</span><span>India&#x27;s share market</span></a></li><li><a href="#s05"><span class="k">05</span><span>India&#x27;s economy</span></a></li><li><a href="#s06"><span class="k">06</span><span>Autos and EVs</span></a></li><li><a href="#s07"><span class="k">07</span><span>Deals and orders</span></a></li><li><a href="#s08"><span class="k">08</span><span>Power and defence</span></a></li><li><a href="#s09"><span class="k">09</span><span>AI money, world</span></a></li><li><a href="#s10"><span class="k">10</span><span>Risks and new events</span></a></li><li><a href="#s11"><span class="k">11</span><span>Open questions</span></a></li><li><a href="#s12"><span class="k">12</span><span>Every company</span></a></li></ol></nav><div class="main"><section id="s01">
+<div class="sec-head"><span class="num">01</span><h2>The big picture: the money came back, the risks did not leave</h2></div>
+<p class="deck">How a record month of foreign buying, a strong economy and a tighter world fit together.</p>
+<div class="body">
+<div class="short"><span class="sl">In short</span><ul>
+<li>Foreign funds poured a record amount into Indian shares in November.</li>
+<li>Growth, factory output and tax collections all came in strong.</li>
+<li>But world interest rates are rising and the RBI is likely to raise rates on 4 December, so the rally rests on foreign money staying.</li>
+</ul></div>
+<p>November turned a bad year into a flat one. Indian shares had fallen for most of 2026, then rose faster in a single month than at any time since 2020. The map below sorts every big force into good, mixed or bad for an Indian investor.</p>
+<div class="cmap"><p class="cmt">Market condition map: green is good, ochre is mixed, red is bad</p><p class="cmg">World forces</p><div class="cmgrid"><div class="cm a"><span class="ck">Brent crude</span><span class="cv">~$94</span><span class="cl">Fell about 19% in November, then rose about 5% on 1 Dec after 3 tanker blasts</span></div><div class="cm r"><span class="ck">US 10-year yield</span><span class="cv">5.0%</span><span class="cl">Back above 5% on 1 Dec; the 30-year is near 5.3%</span></div><div class="cm r"><span class="ck">Fed hikes priced</span><span class="cv">&gt;0.75%</span><span class="cl">Markets price more than 3 quarter-point hikes by June; 9 Dec hike seen as certain</span></div><div class="cm r"><span class="ck">Dollar index</span><span class="cv">104.4</span><span class="cl">Highest since March 2025, which pulls money out of poorer countries</span></div><div class="cm a"><span class="ck">US job openings</span><span class="cv">7.74m</span><span class="cl">Far above forecast; 671,000 more openings than jobless people</span></div><div class="cm r"><span class="ck">US junk bond yield</span><span class="cv">18.7%</span><span class="cl">Riskiest US company bonds pay the most since 2020</span></div><div class="cm r"><span class="ck">AI chip rents</span><span class="cv">-30% to -40%</span><span class="cl">Multiyear rents for top Nvidia servers fell in a couple of weeks</span></div><div class="cm a"><span class="ck">China factory PMI</span><span class="cv">49.4</span><span class="cl">Still shrinking; the state is buying shares to hold prices up</span></div><div class="cm r"><span class="ck">Bitcoin</span><span class="cv">~$60k</span><span class="cl">Fell about 23% in November; worst month since June 2022</span></div><div class="cm a"><span class="ck">Eurozone inflation</span><span class="cv">3.7%</span><span class="cl">Cooled, but a December ECB hike is still expected</span></div></div><p class="cmg">India market</p><div class="cmgrid"><div class="cm g"><span class="ck">Nifty 50</span><span class="cv">25,893</span><span class="cl">Down 0.98% on 1 Dec after a 13.4% jump in November</span></div><div class="cm a"><span class="ck">Nifty in 2026</span><span class="cv">~0%</span><span class="cl">November only erased the losses of the year so far</span></div><div class="cm g"><span class="ck">FPI net buying</span><span class="cv">₹1.52 lakh cr</span><span class="cl">Biggest month ever; the old record was about ₹66,000 cr</span></div><div class="cm a"><span class="ck">DII flow</span><span class="cv">-₹57,759 cr</span><span class="cl">First month of net selling after 39 months of buying</span></div><div class="cm r"><span class="ck">FII futures long:short</span><span class="cv">24:76</span><span class="cl">Foreign funds still hold far more bets on a fall</span></div><div class="cm g"><span class="ck">Rupee per dollar</span><span class="cv">~92</span><span class="cl">Asia&#x27;s best currency in November; was near 97 at its worst</span></div><div class="cm g"><span class="ck">Midcap 150 forward P/E</span><span class="cv">22.5</span><span class="cl">Well below its 5-year average of 27.2</span></div><div class="cm r"><span class="ck">Sector breadth</span><span class="cv">0% to 61%</span><span class="cl">Only banks improved; capital goods and power at 0%</span></div><div class="cm g"><span class="ck">Nifty 500 profit growth</span><span class="cv">+32%</span><span class="cl">Best quarter in 12, by a count of Q2 results</span></div><div class="cm a"><span class="ck">ICICI Bank weight</span><span class="cv">9.99%</span><span class="cl">Record share of the Nifty 50, so the index leans on a few banks</span></div></div><p class="cmg">India economy</p><div class="cmgrid"><div class="cm r"><span class="ck">Repo rate</span><span class="cv">5.50%</span><span class="cl">RBI meets 2-4 Dec; another hike is widely expected</span></div><div class="cm g"><span class="ck">GDP growth Q2</span><span class="cv">7.9%</span><span class="cl">Above the RBI&#x27;s 7.2% estimate</span></div><div class="cm g"><span class="ck">Factory output Oct</span><span class="cv">+13.2%</span><span class="cl">Fastest in 31 months, helped by a weak base</span></div><div class="cm g"><span class="ck">Manufacturing PMI</span><span class="cv">55.7</span><span class="cl">Highest in 9 months; selling-price inflation at a 6-year low</span></div><div class="cm g"><span class="ck">Bank credit</span><span class="cv">+19.1%</span><span class="cl">Fastest pace in years; industry loans up 18.1%</span></div><div class="cm g"><span class="ck">GST collections Nov</span><span class="cv">₹2.16 lakh cr</span><span class="cl">Up 27.2% on the year</span></div><div class="cm a"><span class="ck">Govt consumption</span><span class="cv">-0.9%</span><span class="cl">The state spent less; private firms carried growth</span></div><div class="cm r"><span class="ck">Farm growth</span><span class="cv">2.1%</span><span class="cl">Weak monsoon; foodgrain output fell</span></div><div class="cm r"><span class="ck">Gold loans</span><span class="cv">+73%</span><span class="cl">About 40% of gold-loan books crossed the safe lending limit</span></div><div class="cm r"><span class="ck">RBI inflation forecast</span><span class="cv">6.0%</span><span class="cl">Expected for October to December</span></div></div><p class="cs2">Every figure comes from posts, charts, filings or linked reports in the material; the colour is a plain reading of whether the force helps or hurts Indian investors.</p></div>
+<p>The pattern is plain. The India tiles are mostly green: growth, credit, tax and the rupee. The world tiles are mostly red: US borrowing costs, the dollar, risky debt and AI chip rents. So India looks strong at home, but the price of money is set abroad.</p>
+<h3>A single month did the whole year's work</h3>
+<p>The Nifty 50 (the index of India's 50 biggest listed companies) fell in most months of 2026. November alone lifted it back to roughly where the year began.</p>
+<div class="dv"><p class="ct">Nifty 50 month by month in 2026, %: November made up the whole year</p><svg viewBox="0 0 640 250" role="img" aria-label="Nifty 50 month by month in 2026, %: November made up the whole year"><line x1="14" x2="626" y1="126.6" y2="126.6" style="stroke:var(--muted);stroke-width:1"/><rect x="24.6" y="126.6" width="34.5" height="19.4" rx="2" style="fill:var(--flag)"/><text x="41.8" y="159.0" text-anchor="middle" style="fill:var(--ink);font:600 11px IBM Plex Mono">-3.1</text><text x="41.8" y="240" text-anchor="middle" style="fill:var(--muted);font:10.5px Archivo">Jan</text><rect x="80.2" y="126.6" width="34.5" height="3.8" rx="2" style="fill:var(--flag)"/><text x="97.5" y="143.3" text-anchor="middle" style="fill:var(--ink);font:600 11px IBM Plex Mono">-0.6</text><text x="97.5" y="240" text-anchor="middle" style="fill:var(--muted);font:10.5px Archivo">Feb</text><rect x="135.8" y="126.6" width="34.5" height="70.8" rx="2" style="fill:var(--flag)"/><text x="153.1" y="210.4" text-anchor="middle" style="fill:var(--ink);font:600 11px IBM Plex Mono">-11.3</text><text x="153.1" y="240" text-anchor="middle" style="fill:var(--muted);font:10.5px Archivo">Mar</text><rect x="191.5" y="79.6" width="34.5" height="47.0" rx="2" style="fill:var(--signal)"/><text x="208.7" y="74.6" text-anchor="middle" style="fill:var(--ink);font:600 11px IBM Plex Mono">+7.5</text><text x="208.7" y="240" text-anchor="middle" style="fill:var(--muted);font:10.5px Archivo">Apr</text><rect x="247.1" y="126.6" width="34.5" height="11.9" rx="2" style="fill:var(--flag)"/><text x="264.4" y="151.5" text-anchor="middle" style="fill:var(--ink);font:600 11px IBM Plex Mono">-1.9</text><text x="264.4" y="240" text-anchor="middle" style="fill:var(--muted);font:10.5px Archivo">May</text><rect x="302.8" y="117.8" width="34.5" height="8.8" rx="2" style="fill:var(--signal)"/><text x="320.0" y="112.8" text-anchor="middle" style="fill:var(--ink);font:600 11px IBM Plex Mono">+1.4</text><text x="320.0" y="240" text-anchor="middle" style="fill:var(--muted);font:10.5px Archivo">Jun</text><rect x="358.4" y="112.8" width="34.5" height="13.8" rx="2" style="fill:var(--signal)"/><text x="375.6" y="107.8" text-anchor="middle" style="fill:var(--ink);font:600 11px IBM Plex Mono">+2.2</text><text x="375.6" y="240" text-anchor="middle" style="fill:var(--muted);font:10.5px Archivo">Jul</text><rect x="414.0" y="126.6" width="34.5" height="7.5" rx="2" style="fill:var(--flag)"/><text x="431.3" y="147.1" text-anchor="middle" style="fill:var(--ink);font:600 11px IBM Plex Mono">-1.2</text><text x="431.3" y="240" text-anchor="middle" style="fill:var(--muted);font:10.5px Archivo">Aug</text><rect x="469.7" y="126.6" width="34.5" height="38.2" rx="2" style="fill:var(--flag)"/><text x="486.9" y="177.8" text-anchor="middle" style="fill:var(--ink);font:600 11px IBM Plex Mono">-6.1</text><text x="486.9" y="240" text-anchor="middle" style="fill:var(--muted);font:10.5px Archivo">Sep</text><rect x="525.3" y="114.7" width="34.5" height="11.9" rx="2" style="fill:var(--signal)"/><text x="542.5" y="109.7" text-anchor="middle" style="fill:var(--ink);font:600 11px IBM Plex Mono">+1.9</text><text x="542.5" y="240" text-anchor="middle" style="fill:var(--muted);font:10.5px Archivo">Oct</text><rect x="580.9" y="42.6" width="34.5" height="84.0" rx="2" style="fill:var(--signal)"/><text x="598.2" y="37.6" text-anchor="middle" style="fill:var(--ink);font:600 11px IBM Plex Mono">+13.4</text><text x="598.2" y="240" text-anchor="middle" style="fill:var(--muted);font:10.5px Archivo">Nov</text></svg><p class="cs2">Monthly returns heat map (Capitalmind), as posted.</p></div>
+<div class="heat"><p class="ht">Indian indices in November 2026: every gauge rose, banks and property led</p><div class="hg"><div class="t u4"><b>Nifty Realty</b><span>+21.00%</span></div><div class="t u4"><b>Nifty Bank</b><span>+18.50%</span></div><div class="t u4"><b>Nifty PSU Bank</b><span>+18.40%</span></div><div class="t u4"><b>Nifty Capital Markets</b><span>+18.30%</span></div><div class="t u4"><b>Nifty Financial Services</b><span>+17.50%</span></div><div class="t u3"><b>Nifty 50</b><span>+13.44%</span></div><div class="t u3"><b>Nifty 100 TRI</b><span>+12.72%</span></div><div class="t u3"><b>Nifty 500 TRI</b><span>+11.44%</span></div><div class="t u3"><b>LargeMidcap 250 TRI</b><span>+11.16%</span></div><div class="t u2"><b>Midcap 100</b><span>+9.90%</span></div><div class="t u2"><b>Midcap 150 TRI</b><span>+9.52%</span></div><div class="t u2"><b>Smallcap 250 TRI</b><span>+7.11%</span></div><div class="t u2"><b>Smallcap 100</b><span>+6.50%</span></div></div><div class="hk"><span>Fall</span><i style="background:color-mix(in srgb,var(--flag) 56%,var(--surface))"></i><i style="background:color-mix(in srgb,var(--flag) 28%,var(--surface))"></i><i style="background:color-mix(in srgb,var(--signal) 28%,var(--surface))"></i><i style="background:color-mix(in srgb,var(--signal) 56%,var(--surface))"></i><span>Rise</span></div><p class="cs2">Index returns for the month as reported in the material (NSE data, fund trackers, a broker note).</p></div>
+<p>Banks, property and stock-market companies led, and smaller companies rose the least. That is the usual shape when foreign funds buy: they go first to big, easy-to-trade names. Section 04 shows who bought and who sold.</p>
+<h3>Why the money came back</h3>
+<ul class="pts">
+<li><b>Price</b> — after 16 months of foreign selling, Indian shares had become cheaper than their own average, while Korea and Taiwan had soared on chips.</li>
+<li><b>Rupee</b> — the RBI's emergency steps stopped the slide; the rupee went from near 97 per dollar to about 92.</li>
+<li><b>Oil</b> — Brent crude fell about 19% in November, which helps India because it buys most of its oil abroad.</li>
+<li><b>Growth</b> — GDP grew 7.9% and factory output 13.2%; section 05 has the detail.</li>
+</ul>
+<p>Reading between the lines, the money came for value and a turning currency, not because the world got safer. In the same days US 10-year yields (what lenders demand to lend to the US government for 10 years) hit 5% again and markets priced more US rate hikes. That makes the next foreign rupee harder to win.</p>
+<div class="chain">
+<div class="cs"><span class="ck">STEP 1</span><span class="cx"><b>Record foreign buying</b> of about ₹1.5 lakh crore in November</span></div>
+<div class="cs"><span class="ck">STEP 2</span><span class="cx"><b>Rupee firms to 92</b>, so the RBI starts to step back from defending it</span></div>
+<div class="cs"><span class="ck">STEP 3</span><span class="cx"><b>Banks lead</b> and the Nifty rises 13%, back near its record</span></div>
+<div class="cs"><span class="ck">STEP 4</span><span class="cx"><b>But US yields hit 5%</b> and an RBI hike is due on 4 December</span></div>
+<div class="cs"><span class="ck">STEP 5</span><span class="cx"><b>The rally now depends</b> on foreign money staying while money gets dearer</span></div>
+</div>
+</div>
+</section>
+<section id="s02">
+<div class="sec-head"><span class="num">02</span><h2>The price of money: rates are going up almost everywhere</h2></div>
+<p class="deck">US yields at 5%, more hikes priced, an RBI decision on 4 December, and what the rupee's comeback really means.</p>
+<div class="body">
+<div class="short"><span class="sl">In short</span><ul>
+<li>US borrowing costs are back at 5% because the US economy keeps running hot.</li>
+<li>The RBI is expected to raise its rate again on 4 December.</li>
+<li>The rupee recovered, so the RBI is quietly pulling back its emergency support.</li>
+</ul></div>
+<h3>The US economy is too strong for cheap money</h3>
+<p>Fresh US data all pointed the same way: firms want workers, factories are busy and costs are still rising. So the Federal Reserve (the US central bank) is expected to keep raising rates.</p>
+<div class="cards">
+<div class="card"><span class="cu">US 10-year yield</span><span class="cv">5.0%</span><span class="cl">Up about 0.15% in 3 sessions</span></div>
+<div class="card"><span class="cu">Job openings (Oct)</span><span class="cv">7.74m</span><span class="cl">Forecast was 7.43m; highest since May 2024</span></div>
+<div class="card"><span class="cu">ISM factory index</span><span class="cv">55.4</span><span class="cl">Above 50 means growth; near a 4-year high</span></div>
+<div class="card"><span class="cu">Hikes priced by June</span><span class="cv">&gt;0.75%</span><span class="cl">A 9 Dec hike to 4.00-4.25% is fully priced</span></div>
+</div>
+<div class="bars">
+<p class="bt">US government borrowing costs on 30 November, by loan length</p>
+<div class="bar"><span class="bl">2-year</span><span class="bw"><span class="bf alt" style="width:89%"></span></span><span class="bv">4.75%</span></div>
+<div class="bar"><span class="bl">10-year</span><span class="bw"><span class="bf alt" style="width:93%"></span></span><span class="bv">4.95%</span></div>
+<div class="bar"><span class="bl">30-year</span><span class="bw"><span class="bf neg" style="width:100%"></span></span><span class="bv">5.33%</span></div>
+<div class="bar"><span class="bl">Interest as % of GDP</span><span class="bw"><span class="bf neg" style="width:75%"></span></span><span class="bv">4.0%</span></div>
+<p class="cs2">Bloomberg yield screenshot posted on 30 Nov; interest share of GDP was 2.4% in 2022.</p>
+</div>
+<ul class="pts">
+<li class="dn"><b>Debt bill</b> — the US government now pays an average 3.6% on its debt, the most since 2009; interest is a record $1.32 trillion a year, about 34% of tax receipts.</li>
+<li class="dn"><b>Risky debt</b> — the yield on the weakest US company bonds hit 18.7%, the highest since 2020.</li>
+<li class="am"><b>Costs</b> — the Richmond Fed's prices-paid gauge hit its highest since February 2023, yet the ISM prices index fell.</li>
+<li class="am"><b>Elsewhere</b> — Eurozone inflation cooled to 3.7% but an ECB hike is still expected; Japan's yen is the weakest since July and a Bank of Japan hike is priced at over 85%.</li>
+</ul>
+<p>The worry about hiking into slowing AI spending is loud. Apollo's chief economist Torsten Slok argues inflation has peaked and that "peak AI" spending was in 2026, so hikes now repeat the ECB's 2011 mistake. Against that, job openings and factory orders keep beating forecasts. The data, not the argument, will decide; Friday's US jobs report (about 86,000 expected) is the next test.</p>
+<h3>The RBI: a hike looks likely on 4 December</h3>
+<p>The RBI raised its repo rate (the rate at which it lends to banks) to 5.50% in October, its first rise in nearly 4 years. Its rate panel decides on 4 December, and its own inflation forecast for October to December is 6.0%.</p>
+<ul class="pts">
+<li><b>Most expected</b> — another 0.25% rise to 5.75%; <span class="co-name">Nomura</span> and <span class="co-name">ICRA</span> expect this.</li>
+<li><b>Bigger call</b> — <span class="co-name">SBI Research</span> has asked for 0.50%, either as one step or as 0.25% plus a wider rate corridor.</li>
+<li class="am"><b>Mixed signals</b> — factory selling-price inflation is at a 6-year low, and the rupee has firmed, which lowers import costs.</li>
+</ul>
+<p>So the case for a smaller step has grown since October. A firm rupee and cheaper oil do part of the RBI's work for it, but the RBI also wants to keep foreign money coming, and higher US yields push the other way.</p>
+<h3>The rupee: from crisis to comeback</h3>
+<p>The rupee was Asia's best currency in November, rising about 3% to below 92 per dollar for the first time since March. It also rose against the euro, yen and pound. The RBI's strongest steps since 2013 included a window for dollar deposits from Indians abroad.</p>
+<ul class="pts">
+<li><b>Support easing</b> — since 12 October the RBI had supplied 100% of oil companies' dollars; now they must buy half in the open market.</li>
+<li class="am"><b>History</b> — after the 2013 measures the rupee rose 15%, then took about 5 years to make a new low.</li>
+<li><b>Who gains</b> — a scan of about 500 companies found airlines and exchanges gain most from a stronger rupee; exporters without currency cover, like shrimp sellers, lose.</li>
+</ul>
+<p>Reading between the lines, the RBI rolling back support so fast tells you it believes the foreign money is not a one-month event. If that belief is wrong, the rupee has less of a safety net than it did in October.</p>
+<h3>Gold: the fall that is becoming a lending problem</h3>
+<p>Gold hit a record of over ₹1.80 lakh per 10 grams on 29 January and has since lost close to a third. November was its worst month in over 3 years, because bets on US rate hikes pull money out of a metal that pays no interest.</p>
+<p>That fall now hits gold lenders, as section 10 explains.</p>
+</div>
+</section>
+<section id="s03">
+<div class="sec-head"><span class="num">03</span><h2>Oil, war and shipping: a cheaper barrel that will not stay calm</h2></div>
+<p class="deck">Iran's threats, fresh tanker blasts, the fight over whether oil faces a glut, and India's Russian oil.</p>
+<div class="body">
+<div class="short"><span class="sl">In short</span><ul>
+<li>Oil fell about a fifth in November, then jumped again on new tanker attacks.</li>
+<li>Iran says a new US attack would bring strikes on Gulf data centres and oil firms.</li>
+<li>Forecasters disagree sharply on whether 2027 brings an oil glut.</li>
+</ul></div>
+<h3>The war that keeps flaring</h3>
+<p>The US-Iran war began on 28 February 2026, and a US naval blockade of Iran has run for most of the year. Fighting has cooled but not stopped: on 30 November Iran fired its largest number of missiles into the Strait of Hormuz since the war began (the narrow sea lane that carries about a fifth of the world's oil).</p>
+<ul class="pts">
+<li class="dn"><b>Tankers</b> — Iran's Revolutionary Guard claimed 3 new tanker blasts, one reportedly off northern Oman; Brent rose as much as 5% to about $95.</li>
+<li class="dn"><b>Mines</b> — a US aircraft hit an Iranian mine-laying boat before it laid mines, about a week after the US said the sea lanes were clear.</li>
+<li class="dn"><b>Threat</b> — Mohsen Rezaei, Iran's security chief, said a new US attack would hit AI data centres, communication links and US oil firms across the Gulf, and cause a crash "worse than 1929".</li>
+<li class="am"><b>Brakes</b> — reports say Israel came close to new strikes but Washington held back; Donald Trump says he wants a long-term end to the war.</li>
+</ul>
+<p>Rezaei's threat is not empty. Iranian strikes already hit 3 <span class="co-name">Amazon</span> cloud data centres in the UAE and Bahrain in March, and the Bahrain site was still not restored by September. So the Gulf's AI build-out (including the 1-gigawatt Stargate UAE campus) now carries a war risk that buyers of Gulf computing must price.</p>
+<h3>Glut or shortage: the biggest oil argument</h3>
+<p>Big forecasters, including <span class="co-name">Rystad</span>, see a surplus of 2-5 million barrels a day in 2027 as Middle East supply returns. The market itself disagrees: near-term oil costs far more than oil for later delivery (called backwardation), which normally means supply is tight now.</p>
+<div class="tw"><table><caption>The oil glut argument, the key facts</caption>
+<thead><tr><th>Fact</th><th>Figure</th><th>What it points to</th></tr></thead>
+<tbody>
+<tr><td class="lab">January vs February Brent</td><td class="n">$96.32 vs $91.94</td><td>Steep backwardation, a sign of tight supply now</td></tr>
+<tr><td class="lab">US oil output (Sept)</td><td class="n">22.16m barrels/day</td><td>Record, revised up 250,000; adds supply</td></tr>
+<tr><td class="lab">US "supply adjustment"</td><td class="n">-205,000 b/d</td><td>Negative again, a hint that output may be overstated</td></tr>
+<tr><td class="lab">US oil demand (Sept)</td><td class="n">20.61m b/d</td><td>Revised down 285,000, mostly petrochemicals</td></tr>
+<tr><td class="lab">Iran's oil exports (Oct)</td><td class="n">1.86m b/d</td><td>Down 46% under the blockade</td></tr>
+</tbody></table></div>
+<p>So both camps have numbers. A large surplus would usually show up as later-dated oil costing more than today's; it does not yet. Until that flips, the glut is a forecast, not a fact.</p>
+<h3>What it means for India's oil bill</h3>
+<div class="heat"><p class="ht">November scorecard: Indian shares up, almost everything else down</p><div class="hg"><div class="t u4"><b>Nifty 50</b><span>+13.40%</span></div><div class="t u2"><b>Indonesia</b><span>+7.00%</span></div><div class="t u2"><b>Brazil</b><span>+6.00%</span></div><div class="t u1"><b>China</b><span>+2.00%</span></div><div class="t d1"><b>S&amp;P 500</b><span>-3.10%</span></div><div class="t d4"><b>Copper</b><span>-14.00%</span></div><div class="t d4"><b>Brent crude</b><span>-18.70%</span></div><div class="t d4"><b>WTI crude</b><span>-19.00%</span></div><div class="t d4"><b>Bitcoin</b><span>-23.50%</span></div></div><div class="hk"><span>Fall</span><i style="background:color-mix(in srgb,var(--flag) 56%,var(--surface))"></i><i style="background:color-mix(in srgb,var(--flag) 28%,var(--surface))"></i><i style="background:color-mix(in srgb,var(--signal) 28%,var(--surface))"></i><i style="background:color-mix(in srgb,var(--signal) 56%,var(--surface))"></i><span>Rise</span></div><p class="cs2">Monthly moves as reported in posts and charts; market comparison from a broker note.</p></div>
+<div class="cards">
+<div class="card"><span class="cu">Russian crude discount</span><span class="cv">$5.6</span><span class="cl">Per barrel below Brent, widest since July</span></div>
+<div class="card"><span class="cu">India's Russian imports</span><span class="cv">1.7m b/d</span><span class="cl">Lowest in 9 months, 40% below July</span></div>
+<div class="card"><span class="cu">Brent on 1 Dec</span><span class="cv">~$94</span><span class="cl">Up about 5% intraday on tanker blasts</span></div>
+</div>
+<ul class="pts">
+<li><b>Russian oil</b> — the discount to Brent is the widest since July, yet imports fell to their lowest in 9 months, 40% below July's record.</li>
+<li><b>US fuel</b> — US petrol fell below $3.50 a gallon for the first time since March, though diesel remains the price to watch for hidden inflation.</li>
+<li><b>OPEC</b> — Iraq denied it would leave OPEC and plans to raise output; Saudi Arabia says there is "merit" in staying together.</li>
+<li><b>Weather</b> — the Atlantic hurricane season ended as the 2nd weakest since 1950, with only 1 hurricane, which kept US Gulf output safe.</li>
+</ul>
+<p>Reading between the lines, India's import bill fell in November mainly because of price, not because it bought smarter oil. Cheaper Russian barrels are on offer, but Indian refiners are taking fewer of them, likely because of US sanction risk. So if Hormuz flares again, India has less cheap supply locked in than it had in July.</p>
+<h3>Power and gas: the next squeeze</h3>
+<p>US natural gas balances look tight for 2027, and <span class="co-name">Siemens Energy</span> signed a $1.5 billion grid deal in Saudi Arabia where transformer waits now run up to 4 years. Iran's Guard has threatened "grid for grid" strikes. The global shortage of power equipment is the link to India's power makers in section 08.</p>
+</div>
+</section>
+<section id="s04">
+<div class="sec-head"><span class="num">04</span><h2>India's share market: foreigners bought, Indian funds sold</h2></div>
+<p class="deck">A record month of foreign buying, the end of a 39-month run of local buying, and a rally that is narrower than it looks.</p>
+<div class="body">
+<div class="short"><span class="sl">In short</span><ul>
+<li>Foreign investors bought more Indian shares in November than in any month ever.</li>
+<li>Indian funds sold for the first time in over 3 years, using the rally to raise cash.</li>
+<li>The rally was led by a few big banks, and most sectors are still weak underneath.</li>
+</ul></div>
+<h3>The record and the reversal</h3>
+<div class="cards">
+<div class="card"><span class="cu">Foreign (FPI) net buying</span><span class="cv">₹1.52 lakh cr</span><span class="cl">About $17 billion; old record ₹66,000 cr in Dec 2023</span></div>
+<div class="card"><span class="cu">Domestic (DII) net selling</span><span class="cv">₹57,759 cr</span><span class="cl">First net sale after 39 months of buying</span></div>
+<div class="card"><span class="cu">Share of market value bought</span><span class="cv">0.33%</span><span class="cl">Strongest foreign buying since December 2020</span></div>
+<div class="card"><span class="cu">India vs Asia</span><span class="cv">~17 pts</span><span class="cl">Widest lead over Asian shares since May 1999</span></div>
+</div>
+<p>The 2 flows mirror each other. Foreign funds had sold for 16 straight months; Indian mutual funds and insurers had soaked that up. In November they swapped roles. The rally did not need local money, which supports a simple point: India's fall this year came from foreign selling, not a lack of Indian buying.</p>
+<div class="heat"><p class="ht">Where foreign money went in 1-15 November (₹ crore, net)</p><div class="hg"><div class="t u4"><b>Financial services</b><span>+43,102</span></div><div class="t u2"><b>Telecom</b><span>+7,570</span></div><div class="t u2"><b>Autos</b><span>+7,551</span></div><div class="t u2"><b>Consumer services</b><span>+6,519</span></div><div class="t u2"><b>IT</b><span>+5,080</span></div><div class="t u1"><b>FMCG</b><span>+3,042</span></div><div class="t u1"><b>Construction</b><span>+2,929</span></div><div class="t u1"><b>Services</b><span>+2,633</span></div><div class="t u1"><b>Oil and gas</b><span>+2,036</span></div><div class="t u1"><b>Consumer durables</b><span>+1,091</span></div><div class="t u1"><b>Building materials</b><span>+1,041</span></div><div class="t u1"><b>Healthcare</b><span>+998</span></div><div class="t u1"><b>Power</b><span>+705</span></div><div class="t u1"><b>Realty</b><span>+649</span></div><div class="t u1"><b>Metals</b><span>+267</span></div><div class="t d1"><b>Chemicals</b><span>-370</span></div><div class="t d1"><b>Capital goods</b><span>-3,781</span></div></div><div class="hk"><span>Fall</span><i style="background:color-mix(in srgb,var(--flag) 56%,var(--surface))"></i><i style="background:color-mix(in srgb,var(--flag) 28%,var(--surface))"></i><i style="background:color-mix(in srgb,var(--signal) 28%,var(--surface))"></i><i style="background:color-mix(in srgb,var(--signal) 56%,var(--surface))"></i><span>Rise</span></div><p class="cs2">Fortnightly FPI sector flows from NSDL, as charted in the material.</p></div>
+<p>Financial companies took more than half of the foreign money in early November, while capital goods were still sold. So foreign funds bought the cheap, large lenders and kept avoiding the expensive factory and defence names that Indian funds loved.</p>
+<h3>Narrow at the top, weak underneath</h3>
+<ul class="pts">
+<li><b>Concentration</b> — <span class="co-name">ICICI Bank</span> alone gave about 91 of the Nifty's 543 points on 30 November; its index weight hit a record 9.99%.</li>
+<li><b>Top gainers in November</b> — <span class="co-name">HDFC Bank</span> +26.2%, <span class="co-name">Max Healthcare</span> +23.3%, M&amp;M +23.2%, Maruti +21.8%, <span class="co-name">SBI</span> +21.1%.</li>
+<li class="dn"><b>Breadth</b> — in one sector count only banks improved over 4 weeks; IT fell from 91% to 18% of stocks in an uptrend, and capital goods and power sat at 0%.</li>
+<li class="am"><b>Closing auction</b> — about 27% of November's Nifty gain came in the closing session, a sign of big index-linked orders.</li>
+<li class="dn"><b>Futures</b> — foreign funds still hold 76% of their index-futures positions as bets on a fall.</li>
+</ul>
+<p>Reading between the lines, the index healed faster than the market. Foreign funds still hedge heavily in futures, which fits money that bought cheap banks for a trade, not for a long stay.</p>
+<h3>Value: midcaps look cheap for the first time in years</h3>
+<div class="bars">
+<p class="bt">Price to expected profit (1-year forward P/E): now vs 5-year average</p>
+<div class="bar"><span class="bl">Midcap 150 now</span><span class="bw"><span class="bf" style="width:83%"></span></span><span class="bv">22.5</span></div>
+<div class="bar"><span class="bl">Midcap 150 average</span><span class="bw"><span class="bf alt" style="width:100%"></span></span><span class="bv">27.2</span></div>
+<div class="bar"><span class="bl">Nifty 50 now</span><span class="bw"><span class="bf" style="width:68%"></span></span><span class="bv">18.6</span></div>
+<div class="bar"><span class="bl">Nifty 50 average</span><span class="bw"><span class="bf alt" style="width:71%"></span></span><span class="bv">19.3</span></div>
+<div class="bar"><span class="bl">Smallcap 250 now</span><span class="bw"><span class="bf" style="width:80%"></span></span><span class="bv">21.8</span></div>
+<div class="bar"><span class="bl">Smallcap 250 average</span><span class="bw"><span class="bf alt" style="width:77%"></span></span><span class="bv">21.0</span></div>
+<p class="cs2">Forward P/E chart with 5-year averages, as posted; data to November 2026.</p>
+</div>
+<p>Midcaps trade well below their own average, while small companies are near theirs. That is why many expect the rally to spread down from the banks. The catch is earnings: Nifty 500 profits grew about 32% in the September quarter, but auto sales and the sector count above show the next quarter may be softer.</p>
+<p>Harish Krishnan, a fund manager, put it as "about halfway through" the foreign flows, since India's weight in the main emerging-market index is still far below its 2024 peak. He is wary of capital-market and defence stocks, because defence firms wait close to a year to be paid, which means more share sales to fund themselves.</p>
+<h3>1 December: the first day of payback</h3>
+<p>The Nifty fell 0.98% to 25,893.25, giving back about half of Monday's gain, as weak auto sales hit carmakers. The day map shows autos and power down, and <span class="co-name">Kotak</span>, Axis and <span class="co-name">BEL</span> up.</p>
+<div class="heat"><p class="ht">Nifty 50 shares during trade on 1 December: autos and power fell, a few banks held up</p><div class="hg"><div class="t u4"><b>BEL</b><span>+2.41%</span></div><div class="t u3"><b>Kotak Bank</b><span>+2.04%</span></div><div class="t u3"><b>Axis Bank</b><span>+1.94%</span></div><div class="t u3"><b>HUL</b><span>+1.79%</span></div><div class="t u2"><b>Coal India</b><span>+1.42%</span></div><div class="t u2"><b>Adani Ports</b><span>+0.97%</span></div><div class="t u2"><b>TCS</b><span>+0.84%</span></div><div class="t u1"><b>Cipla</b><span>+0.60%</span></div><div class="t u1"><b>ONGC</b><span>+0.51%</span></div><div class="t u1"><b>JSW Steel</b><span>+0.50%</span></div><div class="t u1"><b>Eicher</b><span>+0.36%</span></div><div class="t u1"><b>Titan</b><span>+0.15%</span></div><div class="t u1"><b>HCL Tech</b><span>+0.15%</span></div><div class="t d1"><b>HDFC Bank</b><span>-0.01%</span></div><div class="t d1"><b>Infosys</b><span>-0.10%</span></div><div class="t d1"><b>SBI Life</b><span>-0.11%</span></div><div class="t d1"><b>Jio Financial</b><span>-0.24%</span></div><div class="t d1"><b>ITC</b><span>-0.27%</span></div><div class="t d1"><b>Bajaj Finance</b><span>-0.50%</span></div><div class="t d1"><b>Adani Ent.</b><span>-0.53%</span></div><div class="t d2"><b>HDFC Life</b><span>-0.79%</span></div><div class="t d2"><b>Reliance</b><span>-0.90%</span></div><div class="t d2"><b>Tata Steel</b><span>-1.08%</span></div><div class="t d2"><b>Hindalco</b><span>-1.11%</span></div><div class="t d2"><b>Nestle</b><span>-1.16%</span></div><div class="t d2"><b>UltraTech</b><span>-1.38%</span></div><div class="t d2"><b>L&amp;T</b><span>-1.39%</span></div><div class="t d3"><b>Eternal</b><span>-1.66%</span></div><div class="t d3"><b>Shriram Finance</b><span>-1.69%</span></div><div class="t d3"><b>ICICI Bank</b><span>-1.79%</span></div><div class="t d3"><b>Bharti Airtel</b><span>-1.79%</span></div><div class="t d3"><b>Maruti</b><span>-1.80%</span></div><div class="t d3"><b>Bajaj Finserv</b><span>-2.10%</span></div><div class="t d3"><b>Grasim</b><span>-2.13%</span></div><div class="t d3"><b>NTPC</b><span>-2.24%</span></div><div class="t d4"><b>SBI</b><span>-2.34%</span></div><div class="t d4"><b>Sun Pharma</b><span>-2.46%</span></div><div class="t d4"><b>M&amp;M</b><span>-2.60%</span></div><div class="t d4"><b>Bajaj Auto</b><span>-2.64%</span></div><div class="t d4"><b>Power Grid</b><span>-2.77%</span></div></div><div class="hk"><span>Fall</span><i style="background:color-mix(in srgb,var(--flag) 56%,var(--surface))"></i><i style="background:color-mix(in srgb,var(--flag) 28%,var(--surface))"></i><i style="background:color-mix(in srgb,var(--signal) 28%,var(--surface))"></i><i style="background:color-mix(in srgb,var(--signal) 56%,var(--surface))"></i><span>Rise</span></div><p class="cs2">Intraday heat map posted on 1 December; the Nifty closed 0.98% lower at 25,893.25.</p></div>
+<h3>What fund investors got</h3>
+<div class="bars">
+<p class="bt">Median fund return in November, by category</p>
+<div class="bar"><span class="bl">Focused</span><span class="bw"><span class="bf" style="width:100%"></span></span><span class="bv">11.34%</span></div>
+<div class="bar"><span class="bl">Flexi cap</span><span class="bw"><span class="bf" style="width:96%"></span></span><span class="bv">10.92%</span></div>
+<div class="bar"><span class="bl">Large and mid cap</span><span class="bw"><span class="bf" style="width:94%"></span></span><span class="bv">10.71%</span></div>
+<div class="bar"><span class="bl">Multicap</span><span class="bw"><span class="bf" style="width:87%"></span></span><span class="bv">9.91%</span></div>
+<div class="bar"><span class="bl">Mid cap</span><span class="bw"><span class="bf alt" style="width:79%"></span></span><span class="bv">9.00%</span></div>
+<div class="bar"><span class="bl">Small cap</span><span class="bw"><span class="bf alt" style="width:65%"></span></span><span class="bv">7.42%</span></div>
+<div class="bar"><span class="bl">Multi asset</span><span class="bw"><span class="bf alt" style="width:46%"></span></span><span class="bv">5.23%</span></div>
+<p class="cs2">FinAlpha November review: 249 of 251 funds rose; 120 closed at a record value.</p>
+</div>
+<ul class="pts">
+<li><b>Leaders</b> — Invesco India topped 4 categories; its large and mid cap fund rose 15.81%.</li>
+<li class="dn"><b>Laggard</b> — Quant was last in 4 categories; its mid cap fund rose only 3.34%.</li>
+<li><b>Savings shift</b> — households now keep 29% of financial savings in shares and debentures, up from 2% in FY12, while bank deposits fell from 58% to 35%.</li>
+</ul>
+<div class="split">
+<p class="ct">Where Indian households put their financial savings</p>
+<div class="row"><p class="rl">FY12</p><div class="sb"><span class="s1" style="width:58%"></span><span class="s2" style="width:2%"></span><span class="s4" style="width:21%"></span><span class="s5" style="width:19%"></span></div></div>
+<div class="row"><p class="rl">FY21</p><div class="sb"><span class="s1" style="width:48%"></span><span class="s2" style="width:8%"></span><span class="s4" style="width:21%"></span><span class="s5" style="width:23%"></span></div></div>
+<div class="row"><p class="rl">FY26</p><div class="sb"><span class="s1" style="width:35%"></span><span class="s2" style="width:29%"></span><span class="s4" style="width:16%"></span><span class="s5" style="width:20%"></span></div></div>
+<div class="sk"><span><i class="s1"></i>Bank deposits</span><span><i class="s2"></i>Shares and debentures</span><span><i class="s4"></i>Insurance</span><span><i class="s5"></i>Cash, pension, other</span></div>
+<p class="cs2">Household savings chart, as posted; "other" groups currency and pension funds.</p>
+</div>
+<p>That shift explains why stock-market firms such as <span class="co-name">BSE</span>, <span class="co-name">MCX</span>, <span class="co-name">Angel One</span>, <span class="co-name">Motilal Oswal</span> and <span class="co-name">Groww</span> trade near records, even after years of tighter trading rules.</p>
+</div>
+</section>
+<section id="s05">
+<div class="sec-head"><span class="num">05</span><h2>India's economy: strong growth led by private firms</h2></div>
+<p class="deck">GDP, factory output, credit and tax all surprised on the upside, with a few weak spots and a fair doubt about the numbers.</p>
+<div class="body">
+<div class="short"><span class="sl">In short</span><ul>
+<li>The economy grew 7.9% in July to September, beating every major forecast.</li>
+<li>Private investment and factories did the work while government spending fell.</li>
+<li>Farming was weak, and some economists question how the growth is measured.</li>
+</ul></div>
+<h3>Growth beat forecasts without government help</h3>
+<p>Real GDP (output after removing price rises) grew 7.9%, above the median forecast and well above the RBI's 7.2% estimate. The same quarter last year grew 8.2%, so this was no soft-base trick.</p>
+<div class="lc"><p class="ct">India real GDP growth by quarter, % (FY24 to FY27)</p><svg viewBox="0 0 640 230" role="img" aria-label="India real GDP growth by quarter, % (FY24 to FY27)"><line x1="50" x2="626" y1="200.0" y2="200.0" style="stroke:var(--rule-soft)"/><text x="44" y="204.0" text-anchor="end" style="fill:var(--muted);font:11px IBM Plex Mono">6.4</text><line x1="50" x2="626" y1="154.5" y2="154.5" style="stroke:var(--rule-soft)"/><text x="44" y="158.5" text-anchor="end" style="fill:var(--muted);font:11px IBM Plex Mono">7.0</text><line x1="50" x2="626" y1="109.0" y2="109.0" style="stroke:var(--rule-soft)"/><text x="44" y="113.0" text-anchor="end" style="fill:var(--muted);font:11px IBM Plex Mono">7.6</text><line x1="50" x2="626" y1="63.5" y2="63.5" style="stroke:var(--rule-soft)"/><text x="44" y="67.5" text-anchor="end" style="fill:var(--muted);font:11px IBM Plex Mono">8.2</text><line x1="50" x2="626" y1="18.0" y2="18.0" style="stroke:var(--rule-soft)"/><text x="44" y="22.0" text-anchor="end" style="fill:var(--muted);font:11px IBM Plex Mono">8.8</text><text x="50.0" y="222" text-anchor="start" style="fill:var(--muted);font:11px Archivo">FY24 Q1</text><text x="227.2" y="222" text-anchor="middle" style="fill:var(--muted);font:11px Archivo">FY25 Q1</text><text x="404.5" y="222" text-anchor="middle" style="fill:var(--muted);font:11px Archivo">FY26 Q1</text><text x="581.7" y="222" text-anchor="middle" style="fill:var(--muted);font:11px Archivo">FY27 Q1</text><text x="626.0" y="222" text-anchor="end" style="fill:var(--muted);font:11px Archivo">Q2</text><path d="M50.0,182.4 L94.3,116.3 L138.6,101.7 L182.9,123.7 L227.2,116.3 L271.5,131.0 L315.8,123.7 L360.2,182.4 L404.5,160.4 L448.8,72.3 L493.1,101.7 L537.4,35.6 L581.7,94.3 L626.0,87.0" style="fill:none;stroke:var(--signal);stroke-width:2.2"/><circle cx="50.0" cy="182.4" r="3" style="fill:var(--signal)"/><circle cx="94.3" cy="116.3" r="3" style="fill:var(--signal)"/><circle cx="138.6" cy="101.7" r="3" style="fill:var(--signal)"/><circle cx="182.9" cy="123.7" r="3" style="fill:var(--signal)"/><circle cx="227.2" cy="116.3" r="3" style="fill:var(--signal)"/><circle cx="271.5" cy="131.0" r="3" style="fill:var(--signal)"/><circle cx="315.8" cy="123.7" r="3" style="fill:var(--signal)"/><circle cx="360.2" cy="182.4" r="3" style="fill:var(--signal)"/><circle cx="404.5" cy="160.4" r="3" style="fill:var(--signal)"/><circle cx="448.8" cy="72.3" r="3" style="fill:var(--signal)"/><circle cx="493.1" cy="101.7" r="3" style="fill:var(--signal)"/><circle cx="537.4" cy="35.6" r="3" style="fill:var(--signal)"/><circle cx="581.7" cy="94.3" r="3" style="fill:var(--signal)"/><circle cx="626.0" cy="87.0" r="3" style="fill:var(--signal)"/><text x="622.0" y="79.0" text-anchor="end" style="fill:var(--ink);font:600 12px IBM Plex Mono">7.9%</text></svg><p class="cs2">National Statistics Office series as charted in the material.</p></div>
+<div class="tw"><table><caption>What drove growth in July to September</caption>
+<thead><tr><th>Part of the economy</th><th>Growth</th><th>Note</th></tr></thead>
+<tbody>
+<tr><td class="lab">Investment (fixed capital)</td><td class="n up">+10.4%</td><td>3rd double-digit quarter in a row</td></tr>
+<tr><td class="lab">Household spending</td><td class="n">+7.1%</td><td>Steady; household vehicle sales up 27%</td></tr>
+<tr><td class="lab">Government spending</td><td class="n dn">-0.9%</td><td>The state spent less</td></tr>
+<tr><td class="lab">Finance, property, IT services</td><td class="n up">+11.8%</td><td>Fastest sector</td></tr>
+<tr><td class="lab">Agriculture</td><td class="n dn">+2.1%</td><td>Weak monsoon; foodgrains fell 6.3%</td></tr>
+<tr><td class="lab">Mining</td><td class="n dn">-5.2%</td><td>Down 9 months in 10</td></tr>
+<tr><td class="lab">Nominal GDP (with prices)</td><td class="n">+12.5%</td><td>Up from 10.3%, a sign of rising prices</td></tr>
+</tbody></table></div>
+<div class="lc"><p class="ct">Manufacturing (green) and construction (ochre) growth, % by quarter</p><svg viewBox="0 0 640 230" role="img" aria-label="Manufacturing (green) and construction (ochre) growth, % by quarter"><line x1="50" x2="626" y1="200.0" y2="200.0" style="stroke:var(--rule-soft)"/><text x="44" y="204.0" text-anchor="end" style="fill:var(--muted);font:11px IBM Plex Mono">4.6</text><line x1="50" x2="626" y1="154.5" y2="154.5" style="stroke:var(--rule-soft)"/><text x="44" y="158.5" text-anchor="end" style="fill:var(--muted);font:11px IBM Plex Mono">6.1</text><line x1="50" x2="626" y1="109.0" y2="109.0" style="stroke:var(--rule-soft)"/><text x="44" y="113.0" text-anchor="end" style="fill:var(--muted);font:11px IBM Plex Mono">7.6</text><line x1="50" x2="626" y1="63.5" y2="63.5" style="stroke:var(--rule-soft)"/><text x="44" y="67.5" text-anchor="end" style="fill:var(--muted);font:11px IBM Plex Mono">9.1</text><line x1="50" x2="626" y1="18.0" y2="18.0" style="stroke:var(--rule-soft)"/><text x="44" y="22.0" text-anchor="end" style="fill:var(--muted);font:11px IBM Plex Mono">10.6</text><text x="50.0" y="222" text-anchor="start" style="fill:var(--muted);font:11px Archivo">FY26 Q1</text><text x="165.2" y="222" text-anchor="middle" style="fill:var(--muted);font:11px Archivo">Q2</text><text x="280.4" y="222" text-anchor="middle" style="fill:var(--muted);font:11px Archivo">Q3</text><text x="395.6" y="222" text-anchor="middle" style="fill:var(--muted);font:11px Archivo">Q4</text><text x="510.8" y="222" text-anchor="middle" style="fill:var(--muted);font:11px Archivo">FY27 Q1</text><text x="626.0" y="222" text-anchor="end" style="fill:var(--muted);font:11px Archivo">Q2</text><path d="M50.0,87.6 L165.2,35.6 L280.4,66.2 L395.6,99.8 L510.8,60.1 L626.0,57.0" style="fill:none;stroke:var(--signal);stroke-width:2.2"/><circle cx="50.0" cy="87.6" r="3" style="fill:var(--signal)"/><circle cx="165.2" cy="35.6" r="3" style="fill:var(--signal)"/><circle cx="280.4" cy="66.2" r="3" style="fill:var(--signal)"/><circle cx="395.6" cy="99.8" r="3" style="fill:var(--signal)"/><circle cx="510.8" cy="60.1" r="3" style="fill:var(--signal)"/><circle cx="626.0" cy="57.0" r="3" style="fill:var(--signal)"/><path d="M50.0,182.4 L165.2,102.9 L280.4,127.3 L395.6,75.4 L510.8,105.9 L626.0,41.7" style="fill:none;stroke:var(--ochre);stroke-width:2.2"/><circle cx="50.0" cy="182.4" r="3" style="fill:var(--ochre)"/><circle cx="165.2" cy="102.9" r="3" style="fill:var(--ochre)"/><circle cx="280.4" cy="127.3" r="3" style="fill:var(--ochre)"/><circle cx="395.6" cy="75.4" r="3" style="fill:var(--ochre)"/><circle cx="510.8" cy="105.9" r="3" style="fill:var(--ochre)"/><circle cx="626.0" cy="41.7" r="3" style="fill:var(--ochre)"/><text x="622.0" y="49.0" text-anchor="end" style="fill:var(--ink);font:600 12px IBM Plex Mono">9.3%</text></svg><p class="cs2">Sector growth chart from the GDP release, as posted.</p></div>
+<p>So the baton has passed from the state to private firms. Private investment as a share of GDP is rising again while government capex has flattened. That is the shift India has waited years for, and it is why <span class="co-name">CRISIL</span> raised its full-year forecast to 7.3%.</p>
+<h3>Factories had their best month in years</h3>
+<div class="bars">
+<p class="bt">Factory output growth in October, by type of goods</p>
+<div class="bar"><span class="bl">Electrical equipment</span><span class="bw"><span class="bf" style="width:100%"></span></span><span class="bv">+30.8%</span></div>
+<div class="bar"><span class="bl">Motor vehicles</span><span class="bw"><span class="bf" style="width:82%"></span></span><span class="bv">+25.2%</span></div>
+<div class="bar"><span class="bl">Capital goods</span><span class="bw"><span class="bf" style="width:73%"></span></span><span class="bv">+22.5%</span></div>
+<div class="bar"><span class="bl">Consumer durables</span><span class="bw"><span class="bf" style="width:69%"></span></span><span class="bv">+21.4%</span></div>
+<div class="bar"><span class="bl">Electricity</span><span class="bw"><span class="bf" style="width:68%"></span></span><span class="bv">+21.0%</span></div>
+<div class="bar"><span class="bl">All manufacturing</span><span class="bw"><span class="bf" style="width:46%"></span></span><span class="bv">+14.3%</span></div>
+<div class="bar"><span class="bl">Mining</span><span class="bw"><span class="bf neg" style="width:3%"></span></span><span class="bv">-0.6%</span></div>
+<p class="cs2">October index of industrial production, MoSPI, as posted. Headline: +13.2%, a 31-month high.</p>
+</div>
+<p>Every manufacturing group grew, the first time since January 2025. Part of it is a weak base: output fell a year earlier, and Diwali fell in a different month. <span class="co-name">ICRA</span>'s Aditi Nayar called the jump "partly optical" and expects a slowdown in November. The November factory survey, at a 9-month high, says demand held up anyway.</p>
+<h3>Credit, tax and trade</h3>
+<ul class="pts">
+<li><b>Bank credit</b> — up 19.1% in October; loans to medium firms up 30.1%, to large firms 15.4%; partly working capital as war costs pushed up input prices.</li>
+<li><b>GST</b> — November collections up 27.2% to ₹2.16 lakh crore; tax on imports up 41%.</li>
+<li><b>Services exports</b> — $256.8 billion in April to October, up 9.7%; services imports up 14.7%.</li>
+<li><b>Centre's capex</b> — up 12.7% to ₹6.5 lakh crore in April to September, mostly railways and roads.</li>
+<li><b>Human development</b> — India entered the UN's "high" development group for the first time, with a score of 0.70.</li>
+</ul>
+<h3>The doubt about the numbers</h3>
+<p>Former finance secretary Subhash Chandra Garg argues the growth is overstated. His point: last year's base was cut sharply in the new series, so growth measured against the old figure would be about 5% in nominal terms and near zero in real terms.</p>
+<p>The fuller picture is that India moved to a new GDP series in February, which cut the measured size of the economy slightly, mainly in informal trade and services. Official growth compares new-series figures with new-series figures, so comparing against an old-series level mixes 2 rulers. The fair open question is the price measure: the gap between real and nominal growth implies inflation of only about 4.6%, which some find low for a year of war-driven costs.</p>
+<p>Reading between the lines, the growth is broad and visible in tax, credit and factory data, which are hard to fake. Its quality is the open issue: it leaned on a weak base and on the state spending less, so the next 2 quarters matter more than this one.</p>
+</div>
+</section>
+<section id="s06">
+<div class="sec-head"><span class="num">06</span><h2>Autos and electric scooters: a soft month, a fast-changing race</h2></div>
+<p class="deck">November vehicle sales, the reshuffle in electric two-wheelers, and China's car flood.</p>
+<div class="body">
+<div class="short"><span class="sl">In short</span><ul>
+<li>November car and bike sales were mostly weak, and auto shares fell on 1 December.</li>
+<li>Electric scooter sales rose about 75% on the year, but Ola fell to 6th place.</li>
+<li>China is exporting cars at record pace as its home market shrinks.</li>
+</ul></div>
+<h3>A weak month after a strong festival</h3>
+<div class="dv"><p class="ct">November vehicle sales, % change on a year earlier</p><svg viewBox="0 0 640 250" role="img" aria-label="November vehicle sales, % change on a year earlier"><line x1="14" x2="626" y1="150.6" y2="150.6" style="stroke:var(--muted);stroke-width:1"/><rect x="22.9" y="42.6" width="29.2" height="108.0" rx="2" style="fill:var(--signal)"/><text x="37.5" y="37.6" text-anchor="middle" style="fill:var(--ink);font:600 11px IBM Plex Mono">+18</text><text x="37.5" y="240" text-anchor="middle" style="fill:var(--muted);font:10.5px Archivo">Tata CV</text><rect x="70.0" y="66.6" width="29.2" height="84.0" rx="2" style="fill:var(--signal)"/><text x="84.6" y="61.6" text-anchor="middle" style="fill:var(--ink);font:600 11px IBM Plex Mono">+14</text><text x="84.6" y="240" text-anchor="middle" style="fill:var(--muted);font:10.5px Archivo">M&amp;M</text><rect x="117.1" y="78.6" width="29.2" height="72.0" rx="2" style="fill:var(--signal)"/><text x="131.7" y="73.6" text-anchor="middle" style="fill:var(--ink);font:600 11px IBM Plex Mono">+12</text><text x="131.7" y="240" text-anchor="middle" style="fill:var(--muted);font:10.5px Archivo">TVS</text><rect x="164.2" y="90.6" width="29.2" height="60.0" rx="2" style="fill:var(--signal)"/><text x="178.8" y="85.6" text-anchor="middle" style="fill:var(--ink);font:600 11px IBM Plex Mono">+10</text><text x="178.8" y="240" text-anchor="middle" style="fill:var(--muted);font:10.5px Archivo">Royal Enfield</text><rect x="211.3" y="117.0" width="29.2" height="33.6" rx="2" style="fill:var(--signal)"/><text x="225.8" y="112.0" text-anchor="middle" style="fill:var(--ink);font:600 11px IBM Plex Mono">+5.6</text><text x="225.8" y="240" text-anchor="middle" style="fill:var(--muted);font:10.5px Archivo">Hyundai</text><rect x="258.3" y="120.6" width="29.2" height="30.0" rx="2" style="fill:var(--signal)"/><text x="272.9" y="115.6" text-anchor="middle" style="fill:var(--ink);font:600 11px IBM Plex Mono">+5.0</text><text x="272.9" y="240" text-anchor="middle" style="fill:var(--muted);font:10.5px Archivo">Tata PV</text><rect x="305.4" y="133.8" width="29.2" height="16.8" rx="2" style="fill:var(--signal)"/><text x="320.0" y="128.8" text-anchor="middle" style="fill:var(--ink);font:600 11px IBM Plex Mono">+2.8</text><text x="320.0" y="240" text-anchor="middle" style="fill:var(--muted);font:10.5px Archivo">Maruti</text><rect x="352.5" y="138.6" width="29.2" height="12.0" rx="2" style="fill:var(--signal)"/><text x="367.1" y="133.6" text-anchor="middle" style="fill:var(--ink);font:600 11px IBM Plex Mono">+2.0</text><text x="367.1" y="240" text-anchor="middle" style="fill:var(--muted);font:10.5px Archivo">Ashok L.</text><rect x="399.6" y="148.2" width="29.2" height="2.4" rx="2" style="fill:var(--signal)"/><text x="414.2" y="143.2" text-anchor="middle" style="fill:var(--ink);font:600 11px IBM Plex Mono">+0.4</text><text x="414.2" y="240" text-anchor="middle" style="fill:var(--muted);font:10.5px Archivo">Bajaj</text><rect x="446.6" y="150.6" width="29.2" height="7.8" rx="2" style="fill:var(--flag)"/><text x="461.2" y="171.4" text-anchor="middle" style="fill:var(--ink);font:600 11px IBM Plex Mono">-1.3</text><text x="461.2" y="240" text-anchor="middle" style="fill:var(--muted);font:10.5px Archivo">VECV</text><rect x="493.7" y="150.6" width="29.2" height="10.8" rx="2" style="fill:var(--flag)"/><text x="508.3" y="174.4" text-anchor="middle" style="fill:var(--ink);font:600 11px IBM Plex Mono">-1.8</text><text x="508.3" y="240" text-anchor="middle" style="fill:var(--muted);font:10.5px Archivo">Escorts</text><rect x="540.8" y="150.6" width="29.2" height="46.8" rx="2" style="fill:var(--flag)"/><text x="555.4" y="210.4" text-anchor="middle" style="fill:var(--ink);font:600 11px IBM Plex Mono">-7.8</text><text x="555.4" y="240" text-anchor="middle" style="fill:var(--muted);font:10.5px Archivo">Hero</text><rect x="587.9" y="150.6" width="29.2" height="46.8" rx="2" style="fill:var(--flag)"/><text x="602.5" y="210.4" text-anchor="middle" style="fill:var(--ink);font:600 11px IBM Plex Mono">-7.8</text><text x="602.5" y="240" text-anchor="middle" style="fill:var(--muted);font:10.5px Archivo">M&amp;M farm</text></svg><p class="cs2">Company monthly sales releases, as posted on 1 December.</p></div>
+<p>Last year's festival sales fell in November; this year they fell in October. That high base, a weak monsoon and higher loan rates hurt. Trucks, three-wheelers and electric vehicles held up, while tractors and Hero's bikes fell.</p>
+<ul class="pts">
+<li class="dn"><b>Maruti</b> — total +2.8%, but exports fell 23.3%; home sales rose 9.4%.</li>
+<li><b><span class="co-name">Tata Motors</span> PV</b> — electric sales doubled to 15,892; it holds over 40% of India's electric car market and ranked 2nd on registrations.</li>
+<li><b>M&amp;M</b> — total +14% but SUVs were flat; the company blamed holidays, maintenance and absent workers for lost output.</li>
+<li><b><span class="co-name">Bajaj Auto</span></b> — home sales fell 9% while exports rose 12%.</li>
+<li class="am"><b><span class="co-name">Hero MotoCorp</span></b> — dispatches fell 7.8%, yet registrations rose 33%; it is clearing dealer stock.</li>
+<li class="dn"><b><span class="co-name">Steel Strips Wheels</span></b> — sales up 34% on the year but down from October; tractor wheel sales fell 25%; the stock fell about 12%.</li>
+</ul>
+<p>So the shares fell on a timing problem as much as a demand problem. Retail registrations look healthier than factory dispatches. December and January data will show whether demand really slowed.</p>
+<h3>Electric scooters: the race changed places</h3>
+<div class="split">
+<p class="ct">Electric two-wheeler registrations in November, share of about 2.24 lakh</p>
+<div class="sb"><span class="s1" style="width:26.2%"></span><span class="s6" style="width:23.4%"></span><span class="s2" style="width:14.7%"></span><span class="s7" style="width:12.5%"></span><span class="s4" style="width:5.7%"></span><span class="s3" style="width:3.9%"></span><span class="s5" style="width:13.6%"></span></div>
+<div class="sk"><span><i class="s1"></i>TVS 26.2%</span><span><i class="s6"></i>Bajaj 23.4%</span><span><i class="s2"></i>Ather 14.7%</span><span><i class="s7"></i>Hero Vida 12.5%</span><span><i class="s4"></i>Greaves 5.7%</span><span><i class="s3"></i>Ola 3.9%</span><span><i class="s5"></i>Others 13.6%</span></div>
+<p class="cs2">Vahan registration snapshot on 1 December; figures may be revised.</p>
+</div>
+<div class="tw"><table><caption>Electric two-wheeler sellers in November</caption>
+<thead><tr><th>Maker</th><th>Units</th><th>Change on year</th><th>What is going on</th></tr></thead>
+<tbody>
+<tr><td class="lab">TVS</td><td class="n">58,656</td><td class="n up">+82%</td><td>Clear leader</td></tr>
+<tr><td class="lab">Bajaj</td><td class="n">52,342</td><td class="n up">+95%</td><td>Fastest growth of the top 3</td></tr>
+<tr><td class="lab">Ather</td><td class="n">32,758</td><td class="n up">+48%</td><td>Share fell from 17.8% as it waits for its new plant</td></tr>
+<tr><td class="lab">Hero Vida</td><td class="n">28,019</td><td class="n up">+118%</td><td>Hero also owns 32.8% of Ather</td></tr>
+<tr><td class="lab">Greaves (Ampere)</td><td class="n">12,674</td><td class="n up">+115%</td><td>Passed Ola to 5th; strong in Bihar and Tamil Nadu</td></tr>
+<tr><td class="lab">Ola Electric</td><td class="n">8,771</td><td class="n dn">-1%</td><td>Down 28% from October while it shifts to dealers</td></tr>
+</tbody></table></div>
+<p>The big old makers now hold about 62% of the market, because they have dealers, service shops and buying power. The specialists win in different ways: Greaves by reaching small towns and cutting its loss per scooter by about two-thirds, Ather by turning a large backlog of pre-orders into deliveries once new capacity starts.</p>
+<h3>China's car flood</h3>
+<div class="cards">
+<div class="card"><span class="cu">China home car sales, Jan-Oct</span><span class="cv">-22.3%</span><span class="cl">15m cars; worst since the pandemic</span></div>
+<div class="card"><span class="cu">China car exports, Jan-Oct</span><span class="cv">+74.6%</span><span class="cl">7.9m cars; electric exports +145% in October</span></div>
+<div class="card"><span class="cu">BYD in November</span><span class="cv">500,170</span><span class="cl">First month above 500,000 since 2024</span></div>
+</div>
+<p>Exports now make up 35% of Chinese makers' car sales, up from 19% a year ago. The overflow is pushing into Europe, Latin America and the Middle East: <span class="co-name">Ford</span> will stop making cars in Germany in 2028, and <span class="co-name">BYD</span> is in talks to buy a former Mercedes plant in France. India's makers face that price pressure in export markets, which helps explain Maruti's export fall.</p>
+<ul class="pts">
+<li><b>Luxury MPVs</b> — India's luxury people-carriers more than doubled to 4,308 sales in January to September at an average price near ₹1 crore; electric models took 49%, led by the JSW MG M9.</li>
+<li><b>Royal Enfield</b> — home sales rose 13%, exports fell 14%.</li>
+</ul>
+</div>
+</section>
+<section id="s07">
+<div class="sec-head"><span class="num">07</span><h2>Deals, results and orders: shareholders pushed back, and won</h2></div>
+<p class="deck">The Tata Steel and APL Apollo reversal, a wave of share sales, new listings and the orders that moved stocks.</p>
+<div class="body">
+<div class="short"><span class="sl">In short</span><ul>
+<li><span class="co-name">Tata Steel</span> scrapped the most disliked part of its <span class="co-name">APL Apollo</span> deal after a shareholder revolt.</li>
+<li>Owners of many companies used the rally to sell shares in big blocks.</li>
+<li>A heavy line of share sales (IPOs and blocks) is arriving in early December.</li>
+</ul></div>
+<h3>Tata Steel and APL Apollo: 8 days, then a rewrite</h3>
+<p>On 23 November <span class="co-name">APL Apollo</span> agreed to borrow ₹28,000 crore to buy 2 <span class="co-name">Tata Steel</span> businesses while Tata Steel bought control of APL Apollo. The stock fell 21% in a day, fund managers objected, and proxy advisers raised governance flags. On 1 December the asset purchases were scrapped.</p>
+<div class="tw"><table><caption>The deal before and after the rewrite</caption>
+<thead><tr><th>Part of the deal</th><th>Before (23 Nov)</th><th>After (1 Dec)</th></tr></thead>
+<tbody>
+<tr><td class="lab">APL buys Tata Steel Colors and tubes</td><td>₹16,300 cr + up to ₹11,700 cr, debt-funded</td><td class="up">Scrapped</td></tr>
+<tr><td class="lab">Tata buys from the promoter</td><td>26.38% at ₹2,100</td><td>16.47% at ₹2,100 (9.91% already bought)</td></tr>
+<tr><td class="lab">Open offer to the public</td><td>26% at ₹2,301.40</td><td>Unchanged</td></tr>
+<tr><td class="lab">Tata's maximum stake</td><td>52.38%</td><td>42.47%</td></tr>
+<tr><td class="lab">Sanjay Gupta (promoter)</td><td>Exit</td><td>Keeps about 10% for 3 years; non-executive vice chairman</td></tr>
+<tr><td class="lab">Tata's net cash outlay</td><td>About ₹4,300 cr</td><td>Up to about ₹26,400 cr, mostly in FY28</td></tr>
+<tr><td class="lab">Side deal with a promoter firm</td><td>Contract manufacturing pact</td><td class="up">Terminated</td></tr>
+</tbody></table></div>
+<p>For <span class="co-name">APL Apollo</span>'s small shareholders this is a clear win: no new debt, the promoter stays, and the ₹2,301.40 offer remains. For <span class="co-name">Tata Steel</span> it is costlier: it now pays far more cash for a minority stake while keeping the businesses it wanted to sell. APL becomes an associate, not a subsidiary, so its debt does not land on Tata's books. Both shares fell about 1-2% on the day.</p>
+<p>Reading between the lines, shareholders did not even need a vote; public questions were enough. A question remains open: <span class="co-name">Tata Steel</span> will both own a tubes business and influence <span class="co-name">APL Apollo</span>, its biggest rival in tubes. <span class="co-name">SG Finserve</span>, a lender linked to the Gupta family, says about 20% of its book is APL Apollo dealers and nothing changes.</p>
+<h3>Owners sold into the rally</h3>
+<div class="tw"><table><caption>Big share sales launched on 1 December</caption>
+<thead><tr><th>Company</th><th>Type</th><th>Size</th><th>Price and seller</th></tr></thead>
+<tbody>
+<tr><td class="co">Poonawalla Fincorp</td><td>QIP (new shares to institutions)</td><td class="n">₹3,000 cr</td><td>₹480, 7.83% below market; about 6.4% dilution</td></tr>
+<tr><td class="co">Paytm</td><td>Block</td><td class="n">~₹2,222 cr</td><td>Floor ₹1,752.50, 3.5% discount; Resilient (linked to Vijay Shekhar Sharma) sells 2%</td></tr>
+<tr><td class="co">Lenskart</td><td>Block</td><td class="n">$200m</td><td>Floor ₹706.65, 3% discount; SoftBank's fund sells 1.5%</td></tr>
+<tr><td class="co">Emcure Pharma</td><td>Block</td><td class="n">₹1,218 cr</td><td>Floor ₹2,240, 4.7% discount; promoters sell 2.9%</td></tr>
+<tr><td class="co">Corona Remedies</td><td>Block</td><td class="n">₹512 cr</td><td>₹2,216.47; Sepia sold, Axis and Invesco mutual funds bought</td></tr>
+<tr><td class="co">Zetwerk</td><td>Block</td><td class="n">₹250 cr</td><td>KAE Capital sold; Capital Group funds and Lombard Odier bought</td></tr>
+</tbody></table></div>
+<p>So November's foreign buying is now meeting fresh supply. <span class="co-name">Goldman Sachs</span>' trading desk noted long-only funds leaning to sell. This is normal near tops of strong months, and it caps how fast prices can rise.</p>
+<h3>New listings in early December</h3>
+<ul class="pts">
+<li><b><span class="co-name">Encube Ethicals</span></b> — ₹2,830 crore, all sold by existing owners (so the company gets no cash), at ₹625-657; about ₹20,034 crore value; FY26 profit ₹436.7 crore. It lets <span class="co-name">Quadria Capital</span> exit after a private sale fell through on price.</li>
+<li><b><span class="co-name">Integris Medtech</span></b> — ₹450-473 a share, ₹600 crore new money (cut from ₹925 crore), of which about ₹510 crore repays debt; 17 acquisitions since 2019.</li>
+<li><b><span class="co-name">Monomark Engineering</span></b> — ₹60-65; runs plants for <span class="co-name">Vedanta</span>, <span class="co-name">Hindustan Zinc</span> and others; unexecuted orders ₹1,762 crore, 3.1 times FY26 revenue.</li>
+<li class="am"><b><span class="co-name">Hindustan Coca-Cola Beverages</span></b> — <span class="co-name">Coca-Cola</span> plans to sell 15% (from 60% to 45%) at reportedly over 3 times the value <span class="co-name">Jubilant</span> paid for 40% last year, while profits shrank.</li>
+<li><b><span class="co-name">Mafatlal Industries</span></b> — listed on the NSE at a 5.3% premium; it has traded on the <span class="co-name">BSE</span> since 1967.</li>
+<li><b><span class="co-name">Dangote Refinery</span></b> — Africa's biggest IPO rose 30% on debut; Indian suppliers include JNK India, Thermax and Patel Airtemp.</li>
+</ul>
+<h3>Results and guidance that moved stocks</h3>
+<div class="heat"><p class="ht">Indian stocks that moved on news on 1 December</p><div class="hg"><div class="t u4"><b>MTAR Technologies</b><span>+19.99%</span></div><div class="t u4"><b>HEG Adv. Materials</b><span>+17.46%</span></div><div class="t u3"><b>Ratnaveer</b><span>+11.35%</span></div><div class="t u2"><b>GMM Pfaudler</b><span>+7.00%</span></div><div class="t u2"><b>Krishna Defence</b><span>+6.86%</span></div><div class="t u1"><b>TD Power</b><span>+3.92%</span></div><div class="t d1"><b>APL Apollo</b><span>-1.02%</span></div><div class="t d1"><b>Tata Steel</b><span>-1.65%</span></div><div class="t d1"><b>Nifty Auto</b><span>-1.96%</span></div><div class="t d4"><b>Steel Strips Wheels</b><span>-12.00%</span></div></div><div class="hk"><span>Fall</span><i style="background:color-mix(in srgb,var(--flag) 56%,var(--surface))"></i><i style="background:color-mix(in srgb,var(--flag) 28%,var(--surface))"></i><i style="background:color-mix(in srgb,var(--signal) 28%,var(--surface))"></i><i style="background:color-mix(in srgb,var(--signal) 56%,var(--surface))"></i><span>Rise</span></div><p class="cs2">Moves stated in posts and screenshots; MTAR hit its upper limit for the day.</p></div>
+<ul class="pts">
+<li><b><span class="co-name">CCL Products</span></b> — raised its volume growth goal to 15-20% for FY27 and may list or sell part of its ₹550 crore home coffee brand.</li>
+<li><b><span class="co-name">Ratnaveer Precision</span></b> — projects revenue of ₹3,914 crore by FY29, led by a new copper-clad laminate unit; stock up 11%.</li>
+<li><b><span class="co-name">HEG Advanced Materials</span></b> — battery-pack pact for up to 3 GWh with <span class="co-name">EKA Mobility</span> (about 9,000 electric buses and trucks); promoter buying; stock up 17%.</li>
+<li><b><span class="co-name">Zydus Lifesciences</span></b> — buying Swiss injectables maker <span class="co-name">Sintetica</span> for about ₹2,108 crore, about 2.4 times its revenue.</li>
+<li><b><span class="co-name">Axis Bank</span></b> — guided for a stable margin and a return on equity of 16-18%; ₹10 billion of yearly cost savings from AI.</li>
+<li class="dn"><b><span class="co-name">Dyson</span> India</b> — revenue crossed ₹1,000 crore but margins hit a 5-year low as discounts rose to ₹174 crore.</li>
+</ul>
+<p>Section 12 lists every company named here with the fact that brought it up, plus preferential issues and other filings.</p>
+</div>
+</section>
+<section id="s08">
+<div class="sec-head"><span class="num">08</span><h2>Power, defence and industry: orders keep coming, factories are the limit</h2></div>
+<p class="deck">Grid equipment, nuclear power, green-power costs, warships and the makers who supply them.</p>
+<div class="body">
+<div class="short"><span class="sl">In short</span><ul>
+<li>Global makers say power and grid demand is the strongest in decades, and India is a key base.</li>
+<li>India's nuclear and warship plans moved forward, but private money needs clearer rules.</li>
+<li>Green-power targets will cost some states far more than others.</li>
+</ul></div>
+<h3>Grid equipment: the bottleneck is building factories</h3>
+<ul class="pts">
+<li><b><span class="co-name">ABB</span></b> — its strongest order year in 25 years; orders up 40% in July to September; 1 in 4 data centres uses its kit; India should be its 3rd-largest market by 2030.</li>
+<li><b><span class="co-name">Siemens Energy India</span></b> — exports rose to 30% of revenue; it is doubling transformer and switchgear plants and building a ₹2,060 crore transformer plant at Ujjain.</li>
+<li><b>TD Power</b> — kept its FY27 revenue goal of ₹2,900-3,000 crore; orders in April to September up 70%, about 90% from exports; it will review guidance in February.</li>
+<li><b><span class="co-name">Prysmian</span></b> — the cable maker sees fibre prices rising for 2 more years with global fibre plants 92% full, which helps <span class="co-name">STL Tech</span> and <span class="co-name">HFCL</span>.</li>
+</ul>
+<p><span class="co-name">ABB</span>'s chief Morten Wierod put the problem simply: capital is easy, building factories is hard. So orders are running ahead of sales across the industry, which supports Indian makers' order books but also means delivery delays and rising costs for buyers.</p>
+<h3>Nuclear: 1 more reactor online, rules still unfinished</h3>
+<p>RAPP-8 at Rawatbhata in Rajasthan reached first criticality (a steady chain reaction). It is the 4th of 16 Indian-designed reactors of its size, and it runs on natural uranium, so it needs no imported enriched fuel.</p>
+<div class="bars">
+<p class="bt">India's nuclear power, gigawatts</p>
+<div class="bar"><span class="bl">Installed today</span><span class="bw"><span class="bf" style="width:9%"></span></span><span class="bv">8.78</span></div>
+<div class="bar"><span class="bl">Under construction</span><span class="bw"><span class="bf alt" style="width:7%"></span></span><span class="bv">6.6</span></div>
+<div class="bar"><span class="bl">Projects past first concrete</span><span class="bw"><span class="bf alt" style="width:15%"></span></span><span class="bv">~15</span></div>
+<div class="bar"><span class="bl">Projects identified</span><span class="bw"><span class="bf alt" style="width:75%"></span></span><span class="bv">~75</span></div>
+<div class="bar"><span class="bl">2047 target</span><span class="bw"><span class="bf" style="width:100%"></span></span><span class="bv">100</span></div>
+<p class="cs2">SBI Capital Markets report, as posted. Reaching 100 GW needs about ₹15.6 lakh crore.</p>
+</div>
+<p><span class="co-name">SBI Capital Markets</span> warns that private firms face no fixed approval timelines, tariffs set by the government and limits on foreign reactor technology, while the rules under the new SHANTI Act are still drafts. So the target depends less on money than on rules that private builders can trust.</p>
+<h3>Green power: the same target, very different bills</h3>
+<p>Every state must lift green power's share of use from about 30% to over 43% by FY30. <span class="co-name">Teri</span> finds that states with sun and wind save money, while states that must buy green power from outside pay more and still owe fixed charges on old coal contracts.</p>
+<div class="dv"><p class="ct">Extra yearly power-buying cost by FY30 from green power targets, ₹ crore (minus = saving)</p><svg viewBox="0 0 640 250" role="img" aria-label="Extra yearly power-buying cost by FY30 from green power targets, ₹ crore (minus = saving)"><line x1="14" x2="626" y1="164.0" y2="164.0" style="stroke:var(--muted);stroke-width:1"/><rect x="35.7" y="42.6" width="44.0" height="121.4" rx="2" style="fill:var(--signal)"/><text x="57.7" y="37.6" text-anchor="middle" style="fill:var(--ink);font:600 11px IBM Plex Mono">+9,250</text><text x="57.7" y="240" text-anchor="middle" style="fill:var(--muted);font:10.5px Archivo">Uttar Pradesh</text><rect x="123.1" y="81.9" width="44.0" height="82.0" rx="2" style="fill:var(--signal)"/><text x="145.1" y="76.9" text-anchor="middle" style="fill:var(--ink);font:600 11px IBM Plex Mono">+6,250</text><text x="145.1" y="240" text-anchor="middle" style="fill:var(--muted);font:10.5px Archivo">West Bengal</text><rect x="210.6" y="121.3" width="44.0" height="42.6" rx="2" style="fill:var(--signal)"/><text x="232.6" y="116.3" text-anchor="middle" style="fill:var(--ink);font:600 11px IBM Plex Mono">+3,250</text><text x="232.6" y="240" text-anchor="middle" style="fill:var(--muted);font:10.5px Archivo">Bihar</text><rect x="298.0" y="164.0" width="44.0" height="4.9" rx="2" style="fill:var(--flag)"/><text x="320.0" y="181.9" text-anchor="middle" style="fill:var(--ink);font:600 11px IBM Plex Mono">-375</text><text x="320.0" y="240" text-anchor="middle" style="fill:var(--muted);font:10.5px Archivo">Rajasthan</text><rect x="385.4" y="164.0" width="44.0" height="4.9" rx="2" style="fill:var(--flag)"/><text x="407.4" y="181.9" text-anchor="middle" style="fill:var(--ink);font:600 11px IBM Plex Mono">-375</text><text x="407.4" y="240" text-anchor="middle" style="fill:var(--muted);font:10.5px Archivo">Karnataka</text><rect x="472.9" y="164.0" width="44.0" height="13.8" rx="2" style="fill:var(--flag)"/><text x="494.9" y="190.7" text-anchor="middle" style="fill:var(--ink);font:600 11px IBM Plex Mono">-1,050</text><text x="494.9" y="240" text-anchor="middle" style="fill:var(--muted);font:10.5px Archivo">Tamil Nadu</text><rect x="560.3" y="164.0" width="44.0" height="33.5" rx="2" style="fill:var(--flag)"/><text x="582.3" y="210.4" text-anchor="middle" style="fill:var(--ink);font:600 11px IBM Plex Mono">-2,550</text><text x="582.3" y="240" text-anchor="middle" style="fill:var(--muted);font:10.5px Archivo">Gujarat</text></svg><p class="cs2">Teri estimate (mid-point of each range), upper-bound case.</p></div>
+<p><span class="co-name">Teri</span> calls these upper-bound estimates. Still, the pattern matters: Uttar Pradesh, West Bengal and Bihar would pay up to 80 paise more per unit, which lands on weak state power distributors. Meeting the targets also needs about ₹6 lakh crore of new green power investment.</p>
+<h3>Defence and ships</h3>
+<ul class="pts">
+<li><b>Warships</b> — L&amp;T won orders worth ₹10,000-15,000 crore from <span class="co-name">GRSE</span> to build 2 next-generation corvettes for the Navy.</li>
+<li><b>Fighter engines</b> — <span class="co-name">GE Aerospace</span> will deliver 5 more engines for the Tejas Mk-1A by 31 December, after 1 in November and none in October.</li>
+<li><b>Drones</b> — the Army tendered for 101 GPS-free drones with a 10 kg load, from Indian makers with 50% local content, due in 60 days.</li>
+<li><b>Ammunition hub</b> — Andhra Pradesh cleared 1,006 acres in Nellore for ₹1,236 crore of defence plants, including <span class="co-name">Aditya Precitech</span> (missiles and drones) and <span class="co-name">Sunshine Energetics</span> (shells).</li>
+<li><b>Shipbuilding</b> — India builds under 0.1% of the world's commercial ships and pays foreign shippers about $85 billion a year; a ₹70,000 crore plan targets 4.5 million gross tonnes.</li>
+<li class="am"><b>BrahMos to the UAE</b> — a reported $800 million sale would be India's biggest missile export; a defence commentator says the numbers are wrong. Public reports since June only confirm early-stage talks.</li>
+</ul>
+<p>Defence shares turned up again (<span class="co-name">Krishna Defence</span> hit a record), but the cash cycle is the catch: makers wait months to be paid. That is why some fund managers prefer to wait, even as orders pile up.</p>
+<h3>Other industry signals</h3>
+<ul class="pts">
+<li><b><span class="co-name">Intuitive Surgical</span></b> — will build its da Vinci 5 surgical robot near Chennai with over ₹820 crore, its first such plant outside the US, from 2028.</li>
+<li><b><span class="co-name">Premier Energies</span></b> — buying 10% of Germany's <span class="co-name">RCT Space</span> to make space-grade solar cells in Hyderabad.</li>
+<li><b><span class="co-name">Steamhouse India</span></b> — ₹409 crore steam-plant order from Gujarat's industrial body; waste-to-steam plants should lift profit per tonne from Q4 FY27.</li>
+<li><b>Railways</b> — Kavach collision protection is now live on the 119-km Bandikui-Bawal line.</li>
+</ul>
+</div>
+</section>
+<section id="s09">
+<div class="sec-head"><span class="num">09</span><h2>AI money and the wider world: big plans, tighter money, new security fears</h2></div>
+<p class="deck">Nvidia in Congress, SpaceX's power plan, the encryption scare, the strain in AI financing, and China's new controls.</p>
+<div class="body">
+<div class="short"><span class="sl">In short</span><ul>
+<li>AI firms keep announcing giant projects, but borrowing for them is getting harder.</li>
+<li>A research claim about breaking encryption shook markets, then proved to be theory.</li>
+<li>China and the US both added new trade restrictions on technology.</li>
+</ul></div>
+<h3>World markets: a chip and AI rebound</h3>
+<div class="heat"><p class="ht">World markets on 30 November: Asia&#x27;s chip markets and India jumped</p><div class="hg"><div class="t u4"><b>Kospi</b><span>+3.00%</span></div><div class="t u4"><b>Taiwan</b><span>+2.80%</span></div><div class="t u3"><b>Nifty 50</b><span>+2.12%</span></div><div class="t u3"><b>Sensex</b><span>+2.02%</span></div><div class="t u2"><b>Nasdaq</b><span>+1.45%</span></div><div class="t u1"><b>S&amp;P 500</b><span>+0.65%</span></div><div class="t u1"><b>Nikkei</b><span>+0.60%</span></div><div class="t u1"><b>Dow</b><span>+0.10%</span></div><div class="t d1"><b>Hang Seng</b><span>-0.70%</span></div></div><div class="hk"><span>Fall</span><i style="background:color-mix(in srgb,var(--flag) 56%,var(--surface))"></i><i style="background:color-mix(in srgb,var(--flag) 28%,var(--surface))"></i><i style="background:color-mix(in srgb,var(--signal) 28%,var(--surface))"></i><i style="background:color-mix(in srgb,var(--signal) 56%,var(--surface))"></i><span>Rise</span></div><p class="cs2">Overnight market cues posted on the morning of 1 December.</p></div>
+<div class="heat"><p class="ht">US and AI movers around 30 Nov and 1 Dec: cyber and power stocks jumped</p><div class="hg"><div class="t u4"><b>Bloom Energy</b><span>+18.00%</span></div><div class="t u4"><b>Anthropic</b><span>+15.00%</span></div><div class="t u3"><b>Palo Alto</b><span>+10.10%</span></div><div class="t u3"><b>Cloudflare</b><span>+10.00%</span></div><div class="t u3"><b>Cerebras</b><span>+9.00%</span></div><div class="t u3"><b>Robinhood</b><span>+8.00%</span></div><div class="t u3"><b>Zscaler</b><span>+8.00%</span></div><div class="t u2"><b>CrowdStrike</b><span>+7.60%</span></div><div class="t u2"><b>Alphabet</b><span>+7.00%</span></div><div class="t u2"><b>Micron</b><span>+7.00%</span></div><div class="t u2"><b>Okta</b><span>+7.00%</span></div><div class="t u2"><b>Nvidia</b><span>+5.00%</span></div><div class="t u1"><b>Tesla</b><span>+3.40%</span></div><div class="t d4"><b>Rubrik</b><span>-18.00%</span></div></div><div class="hk"><span>Fall</span><i style="background:color-mix(in srgb,var(--flag) 56%,var(--surface))"></i><i style="background:color-mix(in srgb,var(--flag) 28%,var(--surface))"></i><i style="background:color-mix(in srgb,var(--signal) 28%,var(--surface))"></i><i style="background:color-mix(in srgb,var(--signal) 56%,var(--surface))"></i><span>Rise</span></div><p class="cs2">Share moves reported in posts on 30 Nov and 1 Dec (some are pre-market or intraday).</p></div>
+<p>The S&amp;P 500 had its worst November in 18 years before AI stocks bounced; <span class="co-name">CoreWeave</span>, <span class="co-name">Micron</span> and <span class="co-name">Nvidia</span> rose more than a fifth from their lows. Korea's exports passed $1 trillion for the year on a chip boom, which explains why foreign money had favoured Korea and Taiwan over India.</p>
+<h3>Nvidia: a leader back, a company under watch</h3>
+<ul class="pts">
+<li><b>Congress</b> — Jensen Huang told lawmakers <span class="co-name">Nvidia</span> obeyed all export rules and that he never passed secrets to Alice Huang, an alleged Chinese spy with whom he admits an affair.</li>
+<li><b>Government stake</b> — the White House said Donald Trump's idea of a US stake in <span class="co-name">Nvidia</span> "should be taken seriously"; Nvidia rose about 5%.</li>
+<li><b>Demand</b> — finance chief Colette Kress said there is "really no data" that AI spending peaks in 2027 or 2028, and cloud firms have over $2.5 trillion of contracts to deliver.</li>
+<li class="dn"><b>Chip rents</b> — an inference provider says multiyear rents for top <span class="co-name">Nvidia</span> servers fell 30-40% in a couple of weeks.</li>
+</ul>
+<p>The chief financial officer says demand exceeds supply; the rental market says prices are falling. Both can be true if new capacity is arriving faster than buyers with good credit. That matters for any firm that borrowed against future rental income.</p>
+<h3>Borrowing for AI is getting harder</h3>
+<div class="tw"><table><caption>How AI builders are raising money</caption>
+<thead><tr><th>Company</th><th>Deal</th><th>What it shows</th></tr></thead>
+<tbody>
+<tr><td class="co">CoreWeave</td><td>$4.3bn loan backed by GPUs and a Meta contract, about 7.9% yield</td><td>Its own junk bonds yield about 16-18%; it now borrows on Meta's credit</td></tr>
+<tr><td class="co">Amazon</td><td>$13bn convertible bonds</td><td>5 months after saying it was done borrowing for the year</td></tr>
+<tr><td class="co">Crux AI (Blackstone, Alphabet)</td><td>Chip loan raised from $22bn to $29bn</td><td>About 32% more debt for 500 MW in 2027</td></tr>
+<tr><td class="co">OpenAI</td><td>Struggling to close a $20bn round</td><td>Even after cutting its target value</td></tr>
+<tr><td class="co">Hut 8</td><td>18-year, $7.2bn data-centre lease</td><td>Long contracts are what lenders now want</td></tr>
+</tbody></table></div>
+<p><span class="co-name">CoreWeave</span> said at a UBS conference that credit markets are "absolutely tightened" and lenders now care about contract quality. Reading between the lines, the AI boom is moving from "anyone can raise money" to "only strong contracts get funded". The same pressure links to US yields at 5% in section 02: heavy AI borrowing is one reason long-term rates stay high.</p>
+<h3>SpaceX's power plan: can the fuel cells even be made?</h3>
+<p>A <span class="co-name">SpaceX</span> permit filing shows a $24 billion computing site at Starbase, Texas, powered by up to 4.3 gigawatts of <span class="co-name">Bloom Energy</span> fuel cells. Bloom shares jumped. India's <span class="co-name">MTAR Technologies</span>, a Bloom supplier, hit its daily upper limit even after saying it is not part of the deal.</p>
+<div class="bars">
+<p class="bt">Bloom Energy fuel cells, gigawatts: SpaceX's ask vs what can be made</p>
+<div class="bar"><span class="bl">SpaceX permit ask</span><span class="bw"><span class="bf neg" style="width:100%"></span></span><span class="bv">4.3</span></div>
+<div class="bar"><span class="bl">Bloom output in 2027 (est.)</span><span class="bw"><span class="bf" style="width:65%"></span></span><span class="bv">2.0-2.8</span></div>
+<div class="bar"><span class="bl">Already spoken for (est.)</span><span class="bw"><span class="bf alt" style="width:63%"></span></span><span class="bv">2.2-2.7</span></div>
+<div class="bar"><span class="bl">Left for SpaceX (est.)</span><span class="bw"><span class="bf alt" style="width:14%"></span></span><span class="bv">0-0.6</span></div>
+<p class="cs2">Estimates built from Bloom's filings and tracked projects, as posted; no signed SpaceX order is public.</p>
+</div>
+<p>So the plan is real on paper but hard to power soon. Elon Musk says Starbase may reach 8-10 gigawatts in total, which needs even more supply. MTAR's jump looks more like a small free float reacting to a headline than a confirmed order.</p>
+<h3>The encryption scare, and what was actually found</h3>
+<p>Reports said <span class="co-name">Anthropic</span> had broken "post-quantum" encryption (the new locks meant to resist future quantum computers). Bitcoin fell to about $58,000 and cybersecurity stocks jumped. Then Anthropic published its papers.</p>
+<ul class="pts">
+<li><b>What it found</b> — a method that in theory beats known attacks on 2 post-quantum standards, but only for keys far larger than real ones; for real key sizes it is slower.</li>
+<li><b>What it said</b> — the standards remain "two of the strongest" available; the results lower long-term confidence in a single maths family only.</li>
+<li class="am"><b>Side effects</b> — <span class="co-name">OpenAI</span> reportedly told researchers to stop using its AI on maths that could break encryption; <span class="co-name">Anthropic</span> delayed its next model by at least 6 weeks for safety.</li>
+<li class="dn"><b>Real hacks</b> — Canada says AI-assisted hackers were inside government networks for weeks; France says Iran's Guard hit refrigeration controls at over 700 shops in October.</li>
+</ul>
+<p>The lesson for investors: no lock was broken, but AI-assisted attacks are real and growing, which is why security firms rallied on a scare that turned out to be theory.</p>
+<h3>Trade walls on both sides</h3>
+<ul class="pts">
+<li><b>China</b> — new export controls on legged robots, high-torque joints and robot software, from 29 December.</li>
+<li><b>US</b> — a joint warning that China may punish foreign firms for moving supply chains out or for obeying US sanctions, including asset seizures and exit bans.</li>
+<li><b>Tariffs</b> — the US has proposed new Section 301 tariffs of up to 25% on India, or 17% with a trade deal; a US negotiator is in India for talks.</li>
+<li><b>Europe</b> — the EU-India trade deal is set for signing on 16 December; France is in recession, with debt near 116% of GDP.</li>
+</ul>
+</div>
+</section>
+<section id="s10">
+<div class="sec-head"><span class="num">10</span><h2>Risks, problems and new events</h2></div>
+<p class="deck">What could go wrong, what is already going wrong, the dates to watch, and what was new or strange.</p>
+<div class="body">
+<div class="short"><span class="sl">In short</span><ul>
+<li>The biggest risks are foreign money leaving again, a wider Gulf war and dearer money.</li>
+<li>Gold-loan defaults and weak farm incomes are problems already showing up.</li>
+<li>A busy calendar starts on 2 December with the RBI, US jobs data and <span class="co-name">Nvidia</span>'s filing.</li>
+</ul></div>
+<h3>The risk map</h3>
+<p>Each risk is placed by how likely it looks from the material and how much it would hurt Indian investors. The top-right corner is where to look first.</p>
+<div class="riskm">
+<p class="ct">Risk map: how likely (up) and how much damage (across)</p>
+<div class="rgrid">
+<div class="ax">More likely</div>
+<div class="rcell l2"><span class="rchip">Auto slowdown lasts</span></div>
+<div class="rcell l3"><span class="rchip">RBI and Fed keep hiking</span><span class="rchip">Gold-loan defaults rise</span></div>
+<div class="rcell l3"><span class="rchip">Foreign money turns back</span><span class="rchip">Heavy share supply caps the rally</span></div>
+<div class="ax">Possible</div>
+<div class="rcell l1"><span class="rchip">Green-power bills hit state utilities</span></div>
+<div class="rcell l2"><span class="rchip">AI lending squeeze spreads</span><span class="rchip">US tariff at 25%, not 17%</span></div>
+<div class="rcell l3"><span class="rchip">Iran war restarts; Gulf oil and data centres hit</span></div>
+<div class="ax">Less likely</div>
+<div class="rcell l1"><span class="rchip">GDP figures revised down</span></div>
+<div class="rcell l1"><span class="rchip">Oil glut crushes prices</span></div>
+<div class="rcell l2"><span class="rchip">Real break in encryption</span></div>
+</div>
+<div class="rfoot"><span></span><span>Small</span><span>Medium</span><span>Large</span></div>
+<p class="cs2">A plain judgement from the material in this issue, not a model.</p>
+</div>
+<h3>Risks, and the signs that would warn you</h3>
+<div class="tw"><table><caption>The main risks and what to watch</caption>
+<thead><tr><th>Risk</th><th>Why it matters</th><th>Early warning sign</th></tr></thead>
+<tbody>
+<tr><td class="lab">Foreign money turns back</td><td>November's rally rested on it; Indian funds were sellers</td><td>Foreign futures stay 76% bets on a fall; daily foreign flows turn negative</td></tr>
+<tr><td class="lab">Dearer money</td><td>US yields at 5% and an RBI hike raise loan costs and lower share values</td><td>A 0.50% RBI hike; US jobs data beating 86,000 by a wide margin</td></tr>
+<tr><td class="lab">Gulf war restarts</td><td>Oil above $100 again; Iran names data centres and oil firms as targets</td><td>More tanker blasts; Brent's near-month premium widening</td></tr>
+<tr><td class="lab">AI financing squeeze</td><td>Chip rents falling while borrowing costs rise</td><td>Further rent cuts; failed loan sales; OpenAI's round</td></tr>
+<tr><td class="lab">Share supply</td><td>Owners and private equity are selling into strength</td><td>Blocks done at bigger discounts; new listings trading below issue price</td></tr>
+</tbody></table></div>
+<h3>Problems already showing</h3>
+<ul class="pts">
+<li class="dn"><b>Gold loans</b> — gold has fallen close to a third since January, about 40% of gold-loan books crossed the safe lending limit, and lenders have sent the first big wave of auction notices in about 4 years. Gold loans were nearly 1 in 4 new personal loans, so the damage is wide.</li>
+<li class="dn"><b>Farm income</b> — agriculture grew only 2.1% and foodgrain output fell; tractor and tiller sales fell, which points to weaker rural spending ahead.</li>
+<li class="dn"><b>Milk costs</b> — milk production grew only 2.4%, the slowest in 5 years; <span class="co-name">Parag Milk Foods</span> pays 18% more per litre and its operating cash flow turned negative.</li>
+<li class="dn"><b>Drug inputs</b> — paracetamol raw material jumped from ₹240 to ₹600 a kg; dye inputs from China rose sharply.</li>
+<li class="dn"><b>Airlines</b> — domestic air traffic fell 5.2% in October; <span class="co-name">SpiceJet</span> cancelled 18% of its flights.</li>
+<li class="am"><b>Jobs</b> — <span class="co-name">ServiceNow</span> says AI let it avoid 9,500 hires, <span class="co-name">SAP</span> expects fewer staff, and US visa limits are sending Indian tech workers home to a crowded job market.</li>
+<li class="am"><b>EMS stocks</b> — Avalon and Syrma doubled in a year while Kaynes and Epack halved; PCB shortages are stretching delivery times.</li>
+</ul>
+<h3>Dates to watch</h3>
+<div class="tline">
+<p class="ct">The calendar ahead</p>
+<div class="tl-i r"><span class="d">2-4 Dec</span><span class="dot"></span><span class="x"><b>RBI rate decision</b> on 4 Dec; a 0.25% hike to 5.75% is most expected</span></div>
+<div class="tl-i"><span class="d">3-8 Dec</span><span class="dot"></span><span class="x"><b>Encube Ethicals and Integris Medtech</b> share sales open</span></div>
+<div class="tl-i a"><span class="d">3 Dec</span><span class="dot"></span><span class="x"><b>Jensen Huang</b> testifies in public to the US Senate Banking Committee</span></div>
+<div class="tl-i a"><span class="d">4 Dec</span><span class="dot"></span><span class="x"><b>Nvidia filing deadline</b>; boards of Indigo Paints (first buyback) and IDFC First Bank (fund-raise) meet; US jobs report</span></div>
+<div class="tl-i"><span class="d">8 Dec</span><span class="dot"></span><span class="x"><b>Tata Steel's open offer</b> statement for APL Apollo is due</span></div>
+<div class="tl-i r"><span class="d">9 Dec</span><span class="dot"></span><span class="x"><b>US Fed decision</b>; a hike to 4.00-4.25% is fully priced</span></div>
+<div class="tl-i"><span class="d">16 Dec</span><span class="dot"></span><span class="x"><b>EU-India trade deal</b> due to be signed in Brussels</span></div>
+<div class="tl-i a"><span class="d">29 Dec</span><span class="dot"></span><span class="x"><b>China's robot export controls</b> take effect</span></div>
+<div class="tl-i r"><span class="d">28 Feb 2027</span><span class="dot"></span><span class="x"><b>First anniversary</b> of the Iran war, the date Iran's threats are measured against</span></div>
+</div>
+<h3>New, odd and surprising</h3>
+<ul class="pts">
+<li><b>Population</b> — the US population is on track to shrink in 2026, the first time since records began in 1790, as net migration turned negative.</li>
+<li><b>Parliament</b> — the Lok Sabha passed a bill to grow from 543 to up to 850 seats with a third reserved for women; it still needs the Rajya Sabha and half the states.</li>
+<li><b>Runway</b> — Nagpur airport shut its runway after a vehicle chasing an animal broke down, delaying an injured MP's flight to the vote; it got clearance minutes after the vote.</li>
+<li><b>Space computing</b> — <span class="co-name">Nvidia</span> and <span class="co-name">SpaceX</span> plan to launch AI computers into orbit in 2027.</li>
+<li><b>Insured code</b> — a US start-up now offers up to $1 million of insurance on software changes approved by AI with no human review.</li>
+<li><b>Silent speech</b> — a firm raised $93.5 million for headphones that read lip and jaw movement so you can talk to AI without sound.</li>
+<li><b>Kindle</b> — <span class="co-name">Amazon</span> is closing its India Kindle store; Kindle Unlimited ends in India on 27 February.</li>
+<li><b>Agniveers</b> — about 30% of the Navy's first batch of short-term recruits reportedly chose to leave.</li>
+<li><b>Hurricanes</b> — 2026 brought just 1 Atlantic hurricane, the first such season since 1923.</li>
+<li><b>Rail wind</b> — Indian Railways is testing wind turbines along tracks that use gusts from passing trains.</li>
+<li><b>Weekend trading</b> — <span class="co-name">Robinhood</span> plans weekend stock trading from January, and another app now offers options 24 hours a day.</li>
+</ul>
+</div>
+</section>
+<section id="s11">
+<div class="sec-head"><span class="num">11</span><h2>Open questions: what the evidence says so far</h2></div>
+<p class="deck">The arguments that are not settled, with the facts on each side and how to tell who is right.</p>
+<div class="body">
+<div class="short"><span class="sl">In short</span><ul>
+<li>The biggest question is whether November's foreign buying lasts.</li>
+<li>The evidence is split on oil, AI spending and how good India's growth really is.</li>
+<li>Each question has a clear sign to watch in the next few weeks.</li>
+</ul></div>
+<h3>Will foreign money keep buying Indian shares?</h3>
+<div class="tw"><table><caption>The evidence on the biggest question</caption>
+<thead><tr><th>Points to yes</th><th>Points to no</th></tr></thead>
+<tbody>
+<tr><td>Midcaps trade far below their average value; India's index weight is well below its 2024 peak</td><td>US yields at 5% and more Fed hikes make US bonds a strong rival</td></tr>
+<tr><td>The rupee turned, so foreign buyers no longer fear currency losses as much</td><td>Foreign funds still hold 76% of index futures as bets on a fall</td></tr>
+<tr><td>Growth, credit and tax data are strong; profits grew about 32% last quarter</td><td>Owners and private equity are selling large blocks into the rally</td></tr>
+<tr><td>Korea and Taiwan already ran far ahead on chips</td><td>MSCI India is still down 2% over 12 months while emerging markets rose 11%</td></tr>
+</tbody></table></div>
+<p>How to settle it: watch daily foreign flows after the RBI and Fed decisions. If buying continues while US yields stay near 5%, the shift is real.</p>
+<h3>Other questions still open</h3>
+<div class="tw"><table><caption>Unsettled arguments and how to settle them</caption>
+<thead><tr><th>Question</th><th>Evidence for</th><th>Evidence against</th><th>What to watch</th></tr></thead>
+<tbody>
+<tr><td class="lab">Is a 2027 oil glut coming?</td><td>Big forecasters see a 2-5m barrel daily surplus; US output at a record</td><td>Steep backwardation; Iran's exports down 46%</td><td>Whether later-dated oil starts to cost more than near-term oil</td></tr>
+<tr><td class="lab">Has AI spending peaked?</td><td>Chip rents fell 30-40%; 2027 capex estimates cut about 10%</td><td>Nvidia sees demand above supply and $2.5 trillion of cloud contracts</td><td>Rental prices and the next big loan sales</td></tr>
+<tr><td class="lab">Is India's growth overstated?</td><td>Low implied inflation; weak base; the state spent less</td><td>Tax, credit and factory data all agree</td><td>The next 2 GDP prints and the price measure</td></tr>
+<tr><td class="lab">Should the Fed keep hiking?</td><td>Jobs and factory orders keep beating forecasts</td><td>Prices paid fell; AI capex may be slowing</td><td>Friday's jobs data and core inflation</td></tr>
+<tr><td class="lab">Will Tata Steel's APL stake pay?</td><td>Control of the tube leader at a fixed price</td><td>Far more cash for a minority stake; it keeps a rival business</td><td>Open-offer take-up and APL's share price vs ₹2,301.40</td></tr>
+<tr><td class="lab">Can EV specialists keep up?</td><td>Greaves and Ather grow fast; Ather turned profitable</td><td>Old makers hold about 62% and keep gaining</td><td>Ather's new plant ramp and Ola's dealer shift</td></tr>
+</tbody></table></div>
+<ul class="pts">
+<li class="am"><b>Banks after the rally</b> — some say the worst is over for lenders; others say a 20%+ jump leaves little room, since banks grow at about the pace of the economy over time.</li>
+<li class="am"><b>Should India pay for AI data centres?</b> — <span class="co-name">JPMorgan</span>'s Sajjid Chinoy warns they create few jobs, import most equipment and send profits abroad.</li>
+<li class="am"><b>Promoter selling</b> — some investors read it as a warning; others say owners selling part of a stake is normal if the business keeps growing.</li>
+</ul>
+</div>
+</section>
+<section id="s12">
+<div class="sec-head"><span class="num">12</span><h2>Every company named, and why</h2></div>
+<p class="deck">A reference list, grouped by sector, with the fact that brought each company up.</p>
+<div class="body">
+<div class="note">
+  <p><strong>Note on this list.</strong> These companies appear here because they were discussed or mentioned in the market conversation over the past 24 hours — that is the only reason any of them is on this page. Appearing here is not a view on the company or on its shares.</p>
+</div>
+<div class="tw"><table><caption>Every company named in this issue, and why it came up</caption><thead><tr><th>Company</th><th>Why it is here</th></tr></thead><tbody><tr class="grp"><td colspan="2">Energy, oil and metals</td></tr><tr><td class="co">Tata Steel</td><td>Scrapped the ₹28,000 crore asset sale to APL Apollo but kept the open offer; its cash outlay rises to about ₹26,400 crore.</td></tr><tr><td class="co">APL Apollo Tubes</td><td>No longer takes on ₹28,000 crore of debt; its promoter keeps about 10% for 3 years, and the ₹2,301.40 open offer stays.</td></tr><tr><td class="co">BPCL</td><td>Set out the economics of its ₹1.27 lakh crore refinery and petrochemical project in Andhra Pradesh.</td></tr><tr><td class="co">Dangote Refinery</td><td>Africa&#x27;s biggest IPO rose 30% on debut; Indian equipment suppliers stand to gain from its expansion.</td></tr><tr><td class="co">JSW Infrastructure</td><td>Won approval to build and run Ramayapatnam port in Andhra Pradesh for ₹1,500 crore upfront.</td></tr><tr><td class="co">Positron Energy</td><td>Won a ₹40 crore tender to supply 1,86,000 MMBTU of gas, a small order for a small company.</td></tr><tr><td class="co">Gravita India, Pondy Oxides, Jain Resource Recycling, CMR Green</td><td>Metal recyclers named as a sector still falling, despite good long-term demand.</td></tr><tr class="grp"><td colspan="2">Power equipment, engineering and logistics</td></tr><tr><td class="co">ABB</td><td>Best order year in 25 years; expects India to be its 3rd-largest market by 2030.</td></tr><tr><td class="co">Siemens Energy India</td><td>September-quarter profit up 81.5%, orders up 92%, order book ₹20,400 crore; building a ₹2,060 crore transformer plant.</td></tr><tr><td class="co">Siemens Energy</td><td>The German parent signed a $1.5 billion Saudi grid deal amid a global transformer shortage.</td></tr><tr><td class="co">TD Power Systems</td><td>Kept FY27 revenue goal of ₹2,900-3,000 crore; first-half orders up 70%, mostly exports; guidance review in February.</td></tr><tr><td class="co">Larsen and Toubro</td><td>Won GRSE orders worth ₹10,000-15,000 crore to build 2 next-generation corvettes for the Navy.</td></tr><tr><td class="co">Steamhouse India</td><td>Won a ₹409 crore steam plant order from Gujarat&#x27;s industrial body; waste-to-steam plants should raise profit per tonne.</td></tr><tr><td class="co">Prysmian</td><td>Sees fibre prices rising for 2 more years with global plants 92% full.</td></tr><tr><td class="co">STL Tech, HFCL</td><td>Indian fibre-cable makers seen gaining from the global fibre shortage described by Prysmian.</td></tr><tr><td class="co">Bloom Energy</td><td>Named for 4.3 GW of fuel cells in SpaceX&#x27;s Texas permit; shares rose 18%, but no signed order is public.</td></tr><tr><td class="co">MTAR Technologies</td><td>Rose 20% on the SpaceX-Bloom news even after saying it is not part of that deal; it supplies Bloom.</td></tr><tr><td class="co">NPCIL</td><td>Its RAPP-8 reactor in Rajasthan reached first criticality, the 4th of 16 Indian 700 MW reactors.</td></tr><tr><td class="co">Premier Energies</td><td>Buying 10% of Germany&#x27;s RCT Space to make radiation-hardened solar cells for satellites in Hyderabad.</td></tr><tr><td class="co">Ratnaveer Precision</td><td>Projects revenue of ₹3,914 crore by FY29 from a new copper-clad laminate business; stock rose 11%.</td></tr><tr><td class="co">HEG Advanced Materials</td><td>Signed for up to 3 GWh of battery packs with EKA Mobility; promoter bought shares; stock rose 17%.</td></tr><tr><td class="co">HEG</td><td>The newly listed graphite electrode company saw its promoter buy 0.19% from the market.</td></tr><tr><td class="co">Aeroflex Industries</td><td>Raised capacity for liquid-cooling skid parts from 12,000 to 15,000 pieces a year, a data-centre link.</td></tr><tr><td class="co">Tipco Engineering</td><td>Folding promoter firms into the listed company via a ₹169 crore preferential issue; got DRDO vendor approval.</td></tr><tr><td class="co">Lumino Industries</td><td>Adding 35,000 tonnes of cable capacity in 3 phases; order book about ₹3,000 crore; stock below its listing price.</td></tr><tr><td class="co">ArisInfra Solutions</td><td>First-half profit more than doubled to ₹43 crore; aims for over ₹100 crore profit in FY27.</td></tr><tr><td class="co">Monomark Engineering</td><td>IPO at ₹60-65; runs plants for Vedanta and Hindustan Zinc with ₹1,762 crore of orders still to execute.</td></tr><tr><td class="co">Time Technoplast</td><td>Rose 5 times in 18 months to December 2024, then moved sideways about 2 years; recent quarters improving.</td></tr><tr><td class="co">GMM Pfaudler</td><td>Rose 7%, after falling from ₹1,500 to about ₹1,200, below a big investor&#x27;s buying price.</td></tr><tr><td class="co">Vesuvius India, Foseco India, Foseco Crucible</td><td>Must face open offers after RHI Magnesita agreed to buy their parent Vesuvius at a 47% premium.</td></tr><tr><td class="co">Intuitive Surgical</td><td>Will make its da Vinci 5 robot near Chennai for over ₹820 crore, its first such plant outside the US.</td></tr><tr><td class="co">Afcom Holdings</td><td>Air cargo firm adding planes; says foreign carriers move 90-95% of India&#x27;s air cargo.</td></tr><tr class="grp"><td colspan="2">Defence and aerospace</td></tr><tr><td class="co">GRSE</td><td>Placed the corvette orders with L&amp;T, with the Navy as end customer.</td></tr><tr><td class="co">GE Aerospace</td><td>Will deliver 5 Tejas engines by 31 December after 1 in November, helping meet 16-18 aircraft by March 2027.</td></tr><tr><td class="co">BrahMos Aerospace</td><td>A reported $800 million UAE deal would be India&#x27;s biggest missile export; the figures are disputed.</td></tr><tr><td class="co">Krishna Defence</td><td>Hit a record high, up about 7%; guides for 30% yearly growth over 3-5 years.</td></tr><tr><td class="co">BEL</td><td>Rose 2.4% on 1 Dec, among the few Nifty gainers.</td></tr><tr><td class="co">Aditya Precitech, Sunshine Energetics</td><td>Got land in Nellore&#x27;s new ₹1,236 crore defence hub for missiles, drones and shells.</td></tr><tr><td class="co">Agnikul Cosmos, Skyroot</td><td>Founders of these rocket start-ups now invest in newer defence start-ups.</td></tr><tr class="grp"><td colspan="2">Electronics, semiconductors and IT</td></tr><tr><td class="co">Wipro</td><td>Its chief says the AI drag on revenue is &quot;already over&quot;, though revenue is below FY24.</td></tr><tr><td class="co">Avalon Technologies, Syrma SGS, Kaynes Technology, Epack Durable</td><td>Electronics makers that split: the first 2 doubled in a year, the last 2 halved.</td></tr><tr><td class="co">Sona BLW</td><td>Electric vehicles now give 48% of its auto revenue, up from 14% in FY21.</td></tr><tr><td class="co">Zerodha</td><td>Moved half its trading onto in-house systems built faster with AI.</td></tr><tr><td class="co">Groww</td><td>Passed Zerodha in active futures-and-options traders; among capital-market stocks at record highs.</td></tr><tr><td class="co">Sarvam AI</td><td>Its chief calls AI &quot;overheated&quot;; plans a $150-200 million trillion-parameter model run on Indian computers.</td></tr><tr><td class="co">Soket AI</td><td>Raised $27 million, mostly as government computing credits that convert to equity at a discount.</td></tr><tr><td class="co">KPIT, Tata Technologies, L&amp;T Technology Services</td><td>Indian peers in auto engineering software after Accenture bought 70% of Germany&#x27;s IAV.</td></tr><tr class="grp"><td colspan="2">Autos and auto parts</td></tr><tr><td class="co">Maruti Suzuki</td><td>November sales up 2.8%, but exports fell 23.3%, partly as Chinese cars flood export markets.</td></tr><tr><td class="co">Mahindra and Mahindra</td><td>November vehicle sales up 14% but SUVs flat and tractors down 7.8%; output hit by holidays and absent workers.</td></tr><tr><td class="co">Tata Motors</td><td>Commercial vehicle sales up 18%, with exports more than doubling.</td></tr><tr><td class="co">Tata Motors Passenger Vehicles</td><td>Electric car sales doubled to 15,892; holds over 40% of India&#x27;s electric car market.</td></tr><tr><td class="co">TVS Motor</td><td>Leads electric two-wheelers with 26% share; total sales up 12%.</td></tr><tr><td class="co">Bajaj Auto</td><td>Electric scooter sales up 95%, but home sales of all vehicles fell 9%.</td></tr><tr><td class="co">Hero MotoCorp</td><td>Dispatches fell 7.8% while registrations rose 33%; its Vida scooters more than doubled.</td></tr><tr><td class="co">Ather Energy</td><td>Sales up 48% but share fell to 14.7% while it waits for new capacity; first profitable quarter in Q2.</td></tr><tr><td class="co">Greaves Cotton</td><td>Its Ampere scooters passed Ola for 5th place, up 115%, with losses per scooter cut sharply.</td></tr><tr><td class="co">Ola Electric</td><td>Fell to 6th with a 3.9% share, down 28% from October as it moves to dealers.</td></tr><tr><td class="co">Eicher Motors</td><td>Royal Enfield sales up 10%, with exports down 14%.</td></tr><tr><td class="co">Hyundai Motor India</td><td>Sales up 5.6%, with a record November at home.</td></tr><tr><td class="co">Ashok Leyland, VE Commercial Vehicles</td><td>Truck sales roughly flat, up 2% and down 1.3%.</td></tr><tr><td class="co">Escorts Kubota, VST Tillers, Force Motors, SML Mahindra</td><td>Mixed November: tractors and tillers down, Force Motors up 21%.</td></tr><tr><td class="co">Steel Strips Wheels</td><td>Sales up 34% on the year but down from October; tractor wheels fell 25%; stock fell about 12%.</td></tr><tr><td class="co">JSW MG Motor</td><td>Its electric M9 sold about half of India&#x27;s luxury people-carriers this year.</td></tr><tr><td class="co">BYD, Geely, XPeng</td><td>Chinese carmakers posting record sales as China exports a home slump.</td></tr><tr><td class="co">Ford</td><td>Will end car production in Germany in 2028, cutting about 2,300 jobs.</td></tr><tr class="grp"><td colspan="2">Financials and markets</td></tr><tr><td class="co">ICICI Bank</td><td>Rose 20.5% in November to a record; its Nifty weight hit 9.99%, and it gave about 91 points on 30 Nov.</td></tr><tr><td class="co">HDFC Bank</td><td>Rose 26.2% in November, the top Nifty gainer.</td></tr><tr><td class="co">Axis Bank</td><td>Guided for a stable margin, 16-18% return on equity and ₹10 billion of AI cost savings.</td></tr><tr><td class="co">Max Healthcare, Eternal</td><td>Max rose 23.3% in November; Eternal was a top gainer on 30 Nov.</td></tr><tr><td class="co">Power Grid, NTPC</td><td>Among the biggest Nifty fallers on 1 Dec, down over 2%.</td></tr><tr><td class="co">SBI, Kotak Mahindra Bank</td><td>SBI rose 21.1% in November; Kotak was among the few gainers on 1 Dec.</td></tr><tr><td class="co">SG Finserve</td><td>About 20% of its loans go to APL Apollo dealers; says nothing changes after the rewrite.</td></tr><tr><td class="co">Poonawalla Fincorp</td><td>Launched a ₹3,000 crore share sale to institutions at ₹480, 7.83% below market.</td></tr><tr><td class="co">IDFC First Bank</td><td>Board meets 4 December to consider raising funds.</td></tr><tr><td class="co">Muthoot Finance, Manappuram Finance</td><td>Gold lenders whose shares fell as auction notices rise with gold&#x27;s fall.</td></tr><tr><td class="co">Paytm</td><td>A firm linked to its founder is selling about 2% in a block of about ₹2,222 crore.</td></tr><tr><td class="co">BSE, MCX, Angel One, Motilal Oswal</td><td>Capital-market stocks near records as household money moves into shares.</td></tr><tr><td class="co">Invesco Mutual Fund, Quant Mutual Fund</td><td>Invesco India topped 4 fund categories in November; Quant was last in 4.</td></tr><tr><td class="co">Helios Capital</td><td>Its small-cap fund beat its index by a wide margin in its first year; met Gokaldas Exports.</td></tr><tr><td class="co">Aditya Birla Capital</td><td>Grasim bought 0.71% more of it in a ₹799 crore block.</td></tr><tr><td class="co">Choice International</td><td>Buying 4.77% of Orbis Financial for ₹118 crore.</td></tr><tr><td class="co">CoreWeave</td><td>Borrowing $4.3 billion against GPUs and a Meta contract; says credit markets have tightened sharply.</td></tr><tr><td class="co">Robinhood</td><td>Plans weekend stock trading from January; shares rose 8%.</td></tr><tr class="grp"><td colspan="2">Consumer, retail and services</td></tr><tr><td class="co">Urban Company</td><td>Funds bought in a block deal; its water purifier business could be a ₹10,000 crore opportunity.</td></tr><tr><td class="co">Lenskart</td><td>SoftBank&#x27;s fund is selling 1.5% in a $200 million block at a 3% discount.</td></tr><tr><td class="co">Zee Entertainment</td><td>Its ₹600 crore buyback at ₹91 opened, against a ₹67 share price.</td></tr><tr><td class="co">Indigo Paints</td><td>Board meets 4 December to consider its first buyback.</td></tr><tr><td class="co">CCL Products</td><td>Raised FY27 volume growth goal to 15-20%; may unlock value in its home coffee brand.</td></tr><tr><td class="co">Gokaldas Exports, PDS, Pearl Global</td><td>Garment exporters gaining from the EU deal; a 25% US tariff would hurt, 17% would not.</td></tr><tr><td class="co">Indo Count Industries</td><td>Textile stock that rallied on trade deals with the UK and EU.</td></tr><tr><td class="co">Parag Milk Foods, Heritage Foods, Milky Mist</td><td>Dairies facing milk costs up 11-18%; they rely on cheese, whey and price rises.</td></tr><tr><td class="co">ITC Hotels, Indian Hotels, EIH, Oriental Hotels</td><td>Hotel shares rose after BAT finished selling its ITC Hotels stake.</td></tr><tr><td class="co">Radico Khaitan, United Spirits</td><td>Fell as Delhi plans a higher tax on liquor.</td></tr><tr><td class="co">Hindustan Coca-Cola Beverages</td><td>Coca-Cola plans to sell 15% in an IPO at over 3 times last year&#x27;s price, while profits shrank.</td></tr><tr><td class="co">Dyson</td><td>Indian revenue crossed ₹1,000 crore, but margins hit a 5-year low as discounts grew.</td></tr><tr><td class="co">International Gemological Institute</td><td>Rallied on solid results; revenue up 23% in Q1 with a 60% profit margin before tax and interest.</td></tr><tr><td class="co">Style Baazar</td><td>Up almost 50% in a month despite weak business results.</td></tr><tr><td class="co">IndiGo, SpiceJet, Akasa Air, Air India</td><td>Air traffic fell 5.2% in October; IndiGo&#x27;s share rose to 66.2%; SpiceJet cancelled 18% of flights.</td></tr><tr><td class="co">Singapore Airlines</td><td>Will put up to about S$1.21 billion into Air India.</td></tr><tr><td class="co">Tata Sons</td><td>Board approved steps toward a listing over Noel Tata&#x27;s dissent and cleared about ₹11,000 crore for Air India.</td></tr><tr><td class="co">Mafatlal Industries</td><td>Listed on the NSE at a 5.3% premium.</td></tr><tr class="grp"><td colspan="2">Pharmaceuticals and chemicals</td></tr><tr><td class="co">Zydus Lifesciences</td><td>Buying Swiss injectables maker Sintetica for about ₹2,108 crore to grow its specialty business in Europe.</td></tr><tr><td class="co">Dr Reddy&#x27;s Laboratories</td><td>Resumed semaglutide supplies after fixing an ingredient problem.</td></tr><tr><td class="co">Wockhardt</td><td>Got EU approval for its antibiotic Zaynich, with an India launch expected soon.</td></tr><tr><td class="co">Sai Life Sciences</td><td>Started a new production block at Bidar, adding about 32% capacity.</td></tr><tr><td class="co">Encube Ethicals</td><td>IPO of ₹2,830 crore, all sold by existing owners, valuing it at about ₹20,034 crore.</td></tr><tr><td class="co">Integris Medtech</td><td>IPO at ₹450-473 with ₹600 crore of new money, mostly to repay debt.</td></tr><tr><td class="co">Corona Remedies</td><td>Axis and Invesco funds bought ₹512 crore of shares from Sepia Investments.</td></tr><tr><td class="co">Emcure Pharma</td><td>Promoters are selling 2.9% in a block worth up to ₹1,218 crore.</td></tr><tr><td class="co">IOL Chemicals</td><td>Paracetamol raw material prices jumped from ₹240 to ₹600 a kg.</td></tr><tr><td class="co">Dishman Carbogen, Kopran, Neuland Labs, Gufic Bio</td><td>Drug makers discussed for cancer-drug, nerve-drug and peptide work.</td></tr><tr><td class="co">Kiri Industries, Bodal Chemicals, Sudarshan Chemical</td><td>Seen gaining from sharp price rises in Chinese dye inputs.</td></tr><tr><td class="co">Aether Industries</td><td>Back near ₹1,800 after falling to about ₹1,400.</td></tr><tr><td class="co">Cohance Lifesciences</td><td>Contract drug maker that has more than halved from its peak.</td></tr><tr class="grp"><td colspan="2">SME and small listings</td></tr><tr><td class="co">Matangi Rubber, A J Packaging, Airpro Technology</td><td>Small IPOs opening 1-4 December; Airpro was subscribed 1.6 times.</td></tr><tr><td class="co">Chandan Healthcare</td><td>Bought a Bhopal imaging centre for ₹4 crore.</td></tr><tr><td class="co">Zetwerk</td><td>Capital Group funds bought ₹250 crore of shares from an early investor.</td></tr><tr class="grp"><td colspan="2">Global technology and AI</td></tr><tr><td class="co">Nvidia</td><td>Its chief testified to Congress; a US stake was floated; chip rents fall while it says demand beats supply.</td></tr><tr><td class="co">Anthropic</td><td>Published theory papers on encryption that sparked a scare; delayed its next model at least 6 weeks for safety.</td></tr><tr><td class="co">OpenAI</td><td>Struggling to close a $20 billion round; restricted research on breaking encryption.</td></tr><tr><td class="co">SpaceX</td><td>Filed for a $24 billion Texas computing site using 4.3 GW of fuel cells; plans orbit computers with Nvidia.</td></tr><tr><td class="co">Amazon</td><td>Raised $13 billion in convertible bonds; will run Anthropic&#x27;s Claude inside customers&#x27; own data centres.</td></tr><tr><td class="co">Alphabet</td><td>Rose 7% on record use of Gemini; backs the TPU cloud firm Crux AI.</td></tr><tr><td class="co">Micron</td><td>Says memory has become a strategic asset; DRAM prices are inching up.</td></tr><tr><td class="co">Cerebras</td><td>Rose 9% after a multiyear inference deal with Nvidia.</td></tr><tr><td class="co">Palo Alto Networks, CrowdStrike, Cloudflare, Zscaler</td><td>Security stocks rose 7-11% on the encryption scare and real AI hacks.</td></tr><tr><td class="co">Meta, Tesla</td><td>Meta&#x27;s contract backs CoreWeave&#x27;s new loan; Tesla rose on a reported SpaceX merger.</td></tr><tr><td class="co">Clariant, Ashland, Accenture, RHI Magnesita</td><td>Global deals with India links: chemicals, auto engineering and Vesuvius&#x27;s Indian units.</td></tr><tr><td class="co">Rubrik</td><td>Fell 18% despite beating forecasts, as it guided to lower next-quarter revenue.</td></tr><tr><td class="co">Hut 8</td><td>Signed an 18-year, $7.2 billion data-centre lease.</td></tr><tr><td class="co">ServiceNow, SAP</td><td>Both say AI is cutting their need to hire.</td></tr><tr><td class="co">Samsung Heavy Industries</td><td>Plans the world&#x27;s first large floating data centre, in Texas.</td></tr><tr class="grp"><td colspan="2">Private firms and deal targets</td></tr><tr><td class="co">Sintetica</td><td>Swiss maker of hospital injectables being bought by Zydus for CHF 190 million.</td></tr><tr><td class="co">RCT Space</td><td>German space-solar firm in which Premier Energies takes 10%.</td></tr><tr><td class="co">Crux AI</td><td>TPU cloud venture asking to raise its chip loan from $22 billion to $29 billion.</td></tr><tr><td class="co">EKA Mobility</td><td>Electric bus maker that signed the battery-pack pact with HEG Advanced Materials.</td></tr><tr><td class="co">Quadria Capital</td><td>Private equity investor exiting through the Encube Ethicals IPO.</td></tr></tbody></table></div>
+<h3>Other corporate actions noted in exchange filings</h3>
+<p>A preferential issue is a sale of new shares to chosen buyers at a set price, rather than to the public. These are the ones noted, followed by other filings grouped by kind.</p>
+<div class="tw"><table><caption>Preferential issues and share placements noted</caption><thead><tr><th>Company</th><th>Size</th><th>Price and buyers</th></tr></thead><tbody><tr><td class="co">Tipco Engineering</td><td class="n">₹169 crore</td><td>At ₹283 a share; to fold promoter firms Ranks and Anutech into the listed company</td></tr><tr><td class="co">Apollo Pipes</td><td class="n">Not stated</td><td>BSE rejected its preferential issue</td></tr><tr><td class="co">Poonawalla Fincorp (QIP)</td><td class="n">₹3,000 crore</td><td>At ₹480 to institutions; brokers Jefferies, JM Financial, Ambit</td></tr></tbody></table></div>
+<p class="lead">Deals, stakes and mergers</p>
+<ul class="pts">
+<li><b><span class="co-name">RHI Magnesita</span> and Vesuvius</b> — 470 pence cash plus shares per Vesuvius share; open offers due in India.</li>
+<li><b>Grasim</b> — bought 0.71% more of <span class="co-name">Aditya Birla Capital</span> for ₹799 crore.</li>
+<li><b><span class="co-name">Clariant</span> and <span class="co-name">Ashland</span></b> — Clariant agreed to buy Ashland for $4.7 billion, its largest deal.</li>
+<li><b>BAT</b> — exited <span class="co-name">ITC Hotels</span>, ending a selling overhang on hotel shares.</li>
+</ul>
+<p class="lead">Block and bulk deals</p>
+<ul class="pts">
+<li><b>Tempsens Instruments</b> — Societe Generale bought ₹25.8 crore of shares.</li>
+<li><b>SMC Global</b> — Globe Capital sold ₹25.2 crore of shares.</li>
+<li><b>Foods and Inns</b> — MPIL Corporation bought ₹3.9 crore from Aeon Trading.</li>
+</ul>
+<p class="lead">Insider and promoter buying</p>
+<ul class="pts">
+<li><b>Promoter purchases</b> — Dhunseri Tea (0.47%), Goldline Pharma (0.62%), Bhilwara Technical, NCL Industries, Indoco Remedies, Asahi Songwon and others bought small stakes.</li>
+</ul>
+<p class="lead">Ratings, approvals and bad news</p>
+<ul class="pts">
+<li class="dn"><b><span class="co-name">Apollo Pipes</span></b> — <span class="co-name">BSE</span> rejected its preferential issue.</li>
+<li class="dn"><b><span class="co-name">Gokaldas Exports</span></b> — flagged $4.11 million owed by US retailer The Children's Place, now in bankruptcy.</li>
+</ul>
+</div>
+</section>
+</div></div><div class="foot"><p>Reported facts and analysis are woven together here rather than separated into boxes. Where a conclusion is drawn across sources — a connection no single source stated on its own — the sentence says so with words like "so", "which means" or "the reason is". Figures are as reported by the sources being summarised and have not been independently audited, except where checked against official data and noted as such in the text.</p></div><div class="disclaimer">
+  <div class="dh">
+    <span>Please read this before you use anything above</span>
+  </div>
+  <p><strong>This is a daily educational newsletter written for one small group of readers, nothing more.</strong> It is not research sold to anybody, it is not a service and it is not a product. Nothing here is a recommendation to buy, sell or hold anything, and where something is labelled bullish, bearish or mixed that describes the mood of the material that was read rather than a view on the company or advice to you. Please keep it private and do not forward, post, publish or quote it outside the group. It is generated with the help of AI, so numbers can be misread and an original source can simply be wrong. If anything looks out of place, check it yourself before acting on it, and speak to a registered adviser before making any financial decision.</p>
+</div></div>
+<script>
+(function () {
+  var root = document.documentElement,
+      btn  = document.getElementById('themetog'),
+      KEY  = 'ngid-theme';
+
+  function read()  { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
+  function write(v){ try { localStorage.setItem(KEY, v); }    catch (e) {} }
+
+  var saved = read();
+  if (saved === 'dark' || saved === 'light') root.setAttribute('data-theme', saved);
+
+  var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+
+  function current() {
+    var set = root.getAttribute('data-theme');
+    if (set === 'dark' || set === 'light') return set;
+    return (mq && mq.matches) ? 'dark' : 'light';
+  }
+
+  function paint() {
+    var now = current();
+    btn.setAttribute('data-mode', now);
+    btn.setAttribute('aria-label',
+      now === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
+    btn.setAttribute('title',
+      now === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
+  }
+
+  btn.addEventListener('click', function () {
+    var next = current() === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    write(next);
+    paint();
+  });
+
+  if (mq) {
+    var onSys = function () { if (!read()) paint(); };
+    if (mq.addEventListener) mq.addEventListener('change', onSys);
+    else if (mq.addListener) mq.addListener(onSys);
+  }
+
+  paint();
+})();
+</script><script>(function(){var l=[].slice.call(document.querySelectorAll(".toc a"));if(!("IntersectionObserver" in window))return;var o=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){l.forEach(function(a){a.classList.toggle("on",a.getAttribute("href")==="#"+en.target.id)})}})},{rootMargin:"-10% 0px -70% 0px"});[].forEach.call(document.querySelectorAll("section[id]"),function(s){o.observe(s)})})();</script>
+</body>
+</html>
